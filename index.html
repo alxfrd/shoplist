@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!--
+  LISTE DE COURSES FAMILIALE
+  Version : 0.2.8
+  Changelog :
+    0.1.0 — Version initiale.
+    0.2.0 — Architecture relationnelle produits/recettes.
+    0.2.1 — Création produit à la volée depuis les recettes.
+    0.2.2 — Sélecteur premier jour dans les menus.
+    0.2.3 — Sélecteur du/au pour la plage de jours.
+    0.2.4 — Correction calcul plage (bouclage semaine).
+    0.2.5 — Options "+1 semaine" dans le sélecteur de fin.
+    0.2.6 — Chargement data.json externe. Slots bébé. Recherche annexes.
+    0.2.7 — Menus simplifiés, nav regroupée, mode magasin, audit bugs.
+    0.2.8 — UX : toast feedback sauvegarde, zones tap agrandies, confirmation
+            suppression, scroll préservé entre onglets, vue semaine compacte,
+            recherche catalogue recettes, tri alphabétique liste, collapse
+            articles cochés, mode sombre système, swipe suppression slot.
+-->
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>Courses — v0.2.8</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface2: #F2F0EB;
+  --surface3: #E8E4DC;
+  --border: #DDD9D0;
+  --border2: #C8C3B8;
+  --text: #1C1A16;
+  --text2: #5C574E;
+  --text3: #9C9890;
+  --accent: #3B6E52;
+  --accent-light: #EAF2ED;
+  --accent2: #B85C2A;
+  --accent2-light: #FAF0EB;
+  --warn: #9A7B0A;
+  --warn-light: #FDF8E6;
+  --danger: #8B2020;
+  --danger-light: #FAECEC;
+  --price-ok: #2D5A3D;
+  --price-est: #7A6010;
+  --price-unk: #999;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-xs: 5px;
+  --sh: 0 1px 8px rgba(28,26,22,.07);
+  --sh-md: 0 4px 20px rgba(28,26,22,.10);
+  --nav-h: 58px;
+  --font-d: 'Lora', Georgia, serif;
+  --font-b: 'Outfit', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── NAV ── */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface);border-top:1px solid var(--border);display:flex;height:var(--nav-h);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 12px;border:none;background:none;cursor:pointer;color:var(--text3);font-family:var(--font-b);font-size:10px;font-weight:500;transition:color .15s;min-width:60px}
+.nav-tab .icon{font-size:19px;line-height:1}
+.nav-tab.active{color:var(--accent)}
+.nav-tab.active .icon{transform:translateY(-1px)}
+
+/* ── MAIN ── */
+.main{padding:16px 16px calc(var(--nav-h) + 20px);max-width:600px;margin:0 auto}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-family:var(--font-d);font-size:26px;font-weight:400;color:var(--text);margin-bottom:16px;letter-spacing:-.01em}
+.section-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin:20px 0 8px}
+.section-label:first-child{margin-top:4px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:16px;margin-bottom:10px;box-shadow:var(--sh)}
+.card-sm{padding:12px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;font-family:var(--font-b);font-weight:500;border-radius:var(--r-sm);transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff;padding:11px 18px;font-size:14px}
+.btn-primary:active{background:#2a5040}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:10px 16px;font-size:14px}
+.btn-ghost{background:none;color:var(--text2);padding:8px 12px;font-size:13px}
+.btn-danger{background:var(--danger-light);color:var(--danger);padding:9px 14px;font-size:13px}
+.btn-sm{padding:7px 12px;font-size:12px}
+.btn-full{width:100%}
+.btn-icon{padding:8px;border-radius:50%;background:var(--surface2);border:1px solid var(--border)}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.02em}
+.tag-rapide{background:var(--accent-light);color:var(--accent)}
+.tag-batch{background:#E8EEF8;color:#2D4A8A}
+.tag-double{background:var(--warn-light);color:var(--warn)}
+.tag-vege{background:#EDF7ED;color:#2D6A2D}
+
+/* ── BÉBÉ ── */
+.bebe{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.bebe-ok{background:var(--accent-light);color:var(--accent)}
+.bebe-warn{background:var(--warn-light);color:var(--warn)}
+.bebe-sep{background:var(--danger-light);color:var(--danger)}
+
+/* ── PRIX ── */
+.prix-ok{color:var(--price-ok);font-weight:500}
+.prix-est{color:var(--price-est);font-style:italic}
+.prix-est::before{content:"~"}
+.prix-unk{color:var(--price-unk);font-style:italic}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.form-input,.form-select,.form-textarea{width:100%;font-family:var(--font-b);font-size:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;color:var(--text);-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.form-textarea{min-height:72px;resize:vertical}
+.form-row{display:grid;gap:8px}
+.form-row-2{grid-template-columns:1fr 1fr}
+.form-row-3{grid-template-columns:1fr 80px 80px}
+
+/* ── CHECKLIST ── */
+.check-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--surface2)}
+.check-row:last-child{border-bottom:none}
+.check-box{width:24px;height:24px;border-radius:7px;border:2px solid var(--border2);background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.check-box.on{background:var(--accent);border-color:var(--accent)}
+.check-tick{color:#fff;font-size:13px;font-weight:700}
+.check-name{flex:1;font-size:14px;line-height:1.3}
+.check-name.done{color:var(--text3);text-decoration:line-through}
+.check-sub{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(28,26,22,.5);display:flex;align-items:flex-end;animation:fIn .15s}
+.modal{background:var(--surface);border-radius:var(--r) var(--r) 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:20px 16px 32px;animation:sUp .2s}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-family:var(--font-d);font-size:20px}
+.modal-full{max-height:96vh;border-radius:var(--r)}
+@keyframes fIn{from{opacity:0}to{opacity:1}}
+@keyframes sUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:12px}
+.filter-bar::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:500;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all .15s;font-family:var(--font-b)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── RECETTE CARD ── */
+.rec-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer;transition:all .15s;-webkit-user-select:none;user-select:none}
+.rec-card:active{transform:scale(.98);border-color:var(--accent)}
+.rec-card.sel{border-color:var(--accent);background:var(--accent-light)}
+.rec-name{font-family:var(--font-d);font-size:16px;margin-bottom:6px}
+.rec-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rec-time{font-size:11px;color:var(--text2)}
+
+/* ── MENU JOUR ── */
+.jour-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden;box-shadow:var(--sh)}
+.jour-head{background:var(--surface2);padding:8px 14px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text2)}
+.jour-body{padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.jour-slot{display:flex;align-items:center;gap:8px}
+.slot-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);width:40px;flex-shrink:0}
+.slot-btn{flex:1;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;font-size:13px;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .15s;font-family:var(--font-b)}
+.slot-btn.filled{background:var(--accent-light);border-color:var(--accent);color:var(--text)}
+.slot-clear{border:none;background:none;color:var(--text3);cursor:pointer;padding:5px;font-size:15px;line-height:1}
+.pdj-row{display:flex;gap:6px;flex:1}
+.pdj-btn{flex:1;padding:7px 6px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface2);font-size:11px;color:var(--text2);cursor:pointer;text-align:center;transition:all .15s;font-family:var(--font-b);line-height:1.3}
+.pdj-btn.on{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* ── LISTE COURSES ── */
+.shop-mag{margin-bottom:20px}
+.shop-mag-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)}
+.shop-mag-name{font-family:var(--font-d);font-size:17px}
+.shop-mag-total{margin-left:auto;font-size:12px;font-weight:500;padding:3px 8px;background:var(--surface2);border-radius:20px}
+.shop-cat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:10px 0 4px}
+.shop-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--surface2)}
+.shop-item:last-child{border-bottom:none}
+.shop-item-name{flex:1;font-size:13px;line-height:1.3}
+.shop-item-name.done{color:var(--text3);text-decoration:line-through}
+.shop-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.shop-item-qty{font-size:11px;color:var(--text2)}
+.shop-mag-sel{font-size:11px;border:1px solid var(--border);border-radius:var(--r-xs);padding:3px 7px;background:var(--surface2);color:var(--text2);font-family:var(--font-b)}
+.shop-total-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.shop-total-label{font-size:12px;color:var(--text2)}
+.shop-total-val{font-family:var(--font-d);font-size:20px}
+.shop-total-note{font-size:10px;color:var(--text3);font-style:italic}
+
+/* ── DB PRODUIT ── */
+.prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface2);cursor:pointer}
+.prod-row:last-child{border-bottom:none}
+.prod-row:active{opacity:.7}
+.prod-name{flex:1;font-size:14px}
+.prod-meta{font-size:11px;color:var(--text3)}
+.prod-prix{font-size:13px;font-weight:500;white-space:nowrap}
+
+/* ── PARAMÈTRES ── */
+.param-section{margin-bottom:24px}
+.param-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface2)}
+.param-row:last-child{border-bottom:none}
+.param-label{flex:1;font-size:14px}
+.param-sub{font-size:11px;color:var(--text3)}
+.order-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--surface2)}
+.order-row:last-child{border-bottom:none}
+.order-label{flex:1;font-size:13px}
+.order-btns{display:flex;gap:4px}
+.order-btn{border:1px solid var(--border);background:var(--surface2);border-radius:var(--r-xs);padding:4px 8px;cursor:pointer;font-size:14px;line-height:1}
+
+/* ── ING TABLE ── */
+.ing-head{display:grid;grid-template-columns:1fr 70px 60px 110px 28px;gap:6px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ing-row{display:grid;grid-template-columns:1fr 70px 60px 110px 28px;gap:6px;align-items:center;margin-bottom:6px}
+.ing-row input,.ing-row select{font-family:var(--font-b);font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-xs);padding:6px 7px;color:var(--text);width:100%;-webkit-appearance:none;appearance:none}
+.ing-del{border:none;background:none;color:var(--danger);cursor:pointer;font-size:16px;padding:0;line-height:1}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:48px 24px;color:var(--text2)}
+.empty-icon{font-size:44px;margin-bottom:12px}
+.empty-txt{font-size:14px;line-height:1.5}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-warn{background:var(--warn-light);color:var(--warn)}
+.badge-grey{background:var(--surface2);color:var(--text3)}
+.sticky-bar{position:sticky;bottom:calc(var(--nav-h) + 8px);background:var(--bg);padding:10px 0 0;z-index:10}
+.ver{position:fixed;top:8px;right:8px;font-size:9px;color:var(--text3);background:var(--surface2);padding:2px 6px;border-radius:4px;z-index:100}
+.scroll-x{overflow-x:auto;scrollbar-width:none}
+.scroll-x::-webkit-scrollbar{display:none}
+
+/* ── MODE MAGASIN ── */
+.shop-mag-card{background:var(--surface);border-radius:var(--r);overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
+.shop-mag-stripe{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.shop-mag-stripe-bar{width:4px;border-radius:2px;align-self:stretch;flex-shrink:0}
+.shop-item-done{opacity:.45}
+.shop-item-done .shop-item-name{text-decoration:line-through;color:var(--text3)}
+.mode-magasin-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-sm);padding:7px 12px;font-family:var(--font-b);font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}
+.mode-magasin-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── SOUS-NAV COURSES ── */
+.cours-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 4px;margin-bottom:14px}
+.cours-chips::-webkit-scrollbar{display:none}
+.cours-chip{border:1.5px solid var(--border);background:var(--surface);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;color:var(--text2);white-space:nowrap;cursor:pointer;transition:all .15s;font-family:var(--font-b)}
+.cours-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── BEBE SLOT COMPACT ── */
+.bebe-slot-row{display:flex;align-items:center;gap:8px;padding-left:8px;margin-top:3px}
+.bebe-icon-btn{font-size:11px;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r-xs);background:var(--accent-light);color:var(--accent);cursor:pointer;font-family:var(--font-b);font-weight:500;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.bebe-icon-btn.warn{background:var(--warn-light);color:var(--warn)}
+.bebe-icon-btn.sep{background:var(--danger-light);color:var(--danger)}
+.bebe-icon-btn.empty{background:var(--surface2);color:var(--text3)}
+
+/* ── MODE SOMBRE ── */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#141210;--surface:#1E1C18;--surface2:#272420;--surface3:#312E29;
+    --border:#3A3630;--border2:#4A4640;--text:#F0EDE8;--text2:#A09890;
+    --text3:#706860;--accent:#5A9E72;--accent-light:#1A2E22;
+    --accent2:#D07040;--accent2-light:#2A1A10;--warn:#C09820;
+    --warn-light:#251E08;--danger:#C04040;--danger-light:#2A1010;
+    --price-ok:#5A9E72;--price-est:#C09820;--price-unk:#606060;
+    --sh:0 1px 8px rgba(0,0,0,.3);--sh-md:0 4px 20px rgba(0,0,0,.4);
+  }
+}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:9px 18px;border-radius:20px;
+  font-size:13px;font-weight:500;z-index:500;pointer-events:none;
+  animation:toastIn .2s ease,toastOut .3s ease 1.5s forwards;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+
+/* ── ZONES TAP AGRANDIES ── */
+.slot-clear{border:none;background:none;color:var(--text3);cursor:pointer;
+  padding:10px;font-size:15px;line-height:1;min-width:44px;min-height:44px;
+  display:flex;align-items:center;justify-content:center}
+.check-box{width:28px;height:28px;border-radius:8px;border:2px solid var(--border2);
+  background:var(--surface);flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:all .15s;
+  min-width:44px;min-height:44px;border-radius:var(--r-sm)}
+
+/* ── SEMAINE COMPACTE ── */
+.week-overview{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.week-day-dot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.week-day-label{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.week-day-pill{width:28px;height:28px;border-radius:50%;background:var(--surface2);
+  border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:10px;transition:all .2s}
+.week-day-pill.filled{background:var(--accent);border-color:var(--accent)}
+.week-day-pill.partial{background:var(--warn-light);border-color:var(--warn)}
+.week-day-pill.current{box-shadow:0 0 0 2px var(--accent)}
+
+/* ── COLLAPSE COCHÉS ── */
+.collapse-toggle{display:flex;align-items:center;gap:6px;width:100%;border:none;
+  background:none;cursor:pointer;padding:8px 0;color:var(--text3);font-size:12px;
+  font-family:var(--font-b);font-weight:500}
+.collapse-toggle:hover{color:var(--text2)}
+
+/* ── MODE MAGASIN GROS BOUTON ── */
+.mode-mag-fab{position:fixed;bottom:calc(var(--nav-h) + 16px);right:16px;
+  width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;
+  border:none;cursor:pointer;font-size:22px;z-index:50;box-shadow:var(--sh-md);
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mode-mag-fab.normal{background:var(--surface);color:var(--text2);
+  border:1px solid var(--border)}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo,useCallback,useRef} = React;
+
+// ═══════════════════════════════════════════════════════
+// DONNÉES INITIALES (fallback si data.json absent)
+// ═══════════════════════════════════════════════════════
+
+const INIT = {
+  version:"0.2.8",
+  magasins:[
+    {id:"delhaize",label:"Delhaize",couleur:"#C41230",
+     ordre_categories:["épicerie","fruits_legumes","viandes_poissons","laiterie_oeufs","bebe_alimentation","hygiene_bebe","hygiene_maison","hygiene_adulte","parapharmacie","surgeles"]},
+    {id:"the_barn",label:"The Barn",couleur:"#2D6A2D",
+     ordre_categories:["fruits_legumes"]},
+    {id:"picard",label:"Picard",couleur:"#003DA5",
+     ordre_categories:["surgeles"]},
+    {id:"medimarket",label:"Medimarket",couleur:"#8B4513",
+     ordre_categories:["parapharmacie","hygiene_bebe","hygiene_adulte"]}
+  ],
+  categories:[
+    {id:"épicerie",label:"Épicerie"},
+    {id:"fruits_legumes",label:"Fruits & Légumes"},
+    {id:"viandes_poissons",label:"Viandes & Poissons"},
+    {id:"laiterie_oeufs",label:"Laiterie & Œufs"},
+    {id:"bebe_alimentation",label:"Alimentation bébé"},
+    {id:"hygiene_bebe",label:"Hygiène bébé"},
+    {id:"hygiene_maison",label:"Hygiène maison"},
+    {id:"hygiene_adulte",label:"Hygiène adulte"},
+    {id:"parapharmacie",label:"Parapharmacie"},
+    {id:"surgeles",label:"Surgelés"}
+  ],
+  produits:[
+    // ÉPICERIE
+    {id:"pates",nom:"Pâtes",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:1.89,statut:"estimé",maj:""}},
+    {id:"riz",nom:"Riz basmati",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:2.19,statut:"estimé",maj:""}},
+    {id:"riz_arborio",nom:"Riz arborio",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    {id:"couscous",nom:"Couscous",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:1.59,statut:"estimé",maj:""}},
+    {id:"lentilles",nom:"Lentilles vertes",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:1.89,statut:"estimé",maj:""}},
+    {id:"tomates_boite",nom:"Tomates en boîte",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:1.29,statut:"estimé",maj:""}},
+    {id:"pois_chiches",nom:"Pois chiches en boîte",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:0.99,statut:"estimé",maj:""}},
+    {id:"thon_boite",nom:"Thon en boîte",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:1.89,statut:"estimé",maj:""}},
+    {id:"tortellini",nom:"Tortellini fromage",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:3.49,statut:"estimé",maj:""}},
+    {id:"lait_coco",nom:"Lait de coco",categorie:"épicerie",magasin:"delhaize",unite:"ml",prix:{valeur:1.79,statut:"estimé",maj:""}},
+    {id:"huile_olive",nom:"Huile d'olive",categorie:"épicerie",magasin:"delhaize",unite:"ml",prix:{valeur:4.99,statut:"estimé",maj:""}},
+    {id:"huile_sesame",nom:"Huile de sésame",categorie:"épicerie",magasin:"delhaize",unite:"ml",prix:{valeur:3.49,statut:"estimé",maj:""}},
+    {id:"sauce_soja",nom:"Sauce soja",categorie:"épicerie",magasin:"delhaize",unite:"ml",prix:{valeur:2.29,statut:"estimé",maj:""}},
+    {id:"bouillon_legumes",nom:"Bouillon légumes",categorie:"épicerie",magasin:"delhaize",unite:"L",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"pain_bio",nom:"Pain bio",categorie:"épicerie",magasin:"delhaize",unite:"sac",prix:{valeur:2.99,statut:"estimé",maj:""}},
+    {id:"confiture",nom:"Confiture",categorie:"épicerie",magasin:"delhaize",unite:"pot",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    {id:"curry_doux",nom:"Curry doux",categorie:"épicerie",magasin:"delhaize",unite:"c.à.s.",prix:{valeur:1.99,statut:"estimé",maj:""}},
+    {id:"ras_el_hanout",nom:"Ras-el-hanout",categorie:"épicerie",magasin:"delhaize",unite:"c.à.s.",prix:{valeur:1.99,statut:"estimé",maj:""}},
+    {id:"herbes_provence",nom:"Herbes de Provence",categorie:"épicerie",magasin:"delhaize",unite:"c.à.s.",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"cumin",nom:"Cumin",categorie:"épicerie",magasin:"delhaize",unite:"c.à.c.",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"tofu",nom:"Tofu ferme",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    // FRUITS & LÉGUMES
+    {id:"epinards",nom:"Épinards frais bio",categorie:"fruits_legumes",magasin:"the_barn",unite:"g",prix:{valeur:2.39,statut:"estimé",maj:""}},
+    {id:"carottes",nom:"Carottes",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièces",prix:{valeur:0.99,statut:"estimé",maj:""}},
+    {id:"courgette",nom:"Courgette",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.89,statut:"estimé",maj:""}},
+    {id:"poireaux",nom:"Poireaux",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.99,statut:"estimé",maj:""}},
+    {id:"oignon",nom:"Oignon",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.49,statut:"estimé",maj:""}},
+    {id:"ail",nom:"Ail",categorie:"fruits_legumes",magasin:"the_barn",unite:"gousse",prix:{valeur:0.29,statut:"estimé",maj:""}},
+    {id:"citron",nom:"Citron",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.59,statut:"estimé",maj:""}},
+    {id:"tomates_fraiches",nom:"Tomates fraîches",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.69,statut:"estimé",maj:""}},
+    {id:"poivron",nom:"Poivron",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:0.99,statut:"estimé",maj:""}},
+    {id:"aubergine",nom:"Aubergine",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:1.29,statut:"estimé",maj:""}},
+    {id:"brocoli",nom:"Brocoli",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"patate_douce",nom:"Patate douce",categorie:"fruits_legumes",magasin:"the_barn",unite:"g",prix:{valeur:1.99,statut:"estimé",maj:""}},
+    {id:"pommes_terre",nom:"Pommes de terre",categorie:"fruits_legumes",magasin:"the_barn",unite:"g",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"courge",nom:"Courge butternut",categorie:"fruits_legumes",magasin:"the_barn",unite:"pièce",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    {id:"haricots_verts",nom:"Haricots verts",categorie:"fruits_legumes",magasin:"the_barn",unite:"g",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    {id:"bananes",nom:"Bananes bio",categorie:"fruits_legumes",magasin:"the_barn",unite:"kg",prix:{valeur:1.89,statut:"estimé",maj:""}},
+    {id:"basilic",nom:"Basilic frais",categorie:"fruits_legumes",magasin:"the_barn",unite:"bouquet",prix:{valeur:1.29,statut:"estimé",maj:""}},
+    {id:"gingembre",nom:"Gingembre frais",categorie:"fruits_legumes",magasin:"the_barn",unite:"c.à.c.",prix:{valeur:0.79,statut:"estimé",maj:""}},
+    // VIANDES & POISSONS
+    {id:"viande_hachee",nom:"Viande hachée bœuf",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:5.99,statut:"estimé",maj:""}},
+    {id:"poulet_filet",nom:"Filet de poulet",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:6.99,statut:"estimé",maj:""}},
+    {id:"poulet_cuisses",nom:"Cuisses de poulet",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:4.99,statut:"estimé",maj:""}},
+    {id:"dinde_escalope",nom:"Escalope de dinde",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:5.49,statut:"estimé",maj:""}},
+    {id:"lardons",nom:"Lardons fumés",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:2.29,statut:"estimé",maj:""}},
+    {id:"jambon",nom:"Jambon cuit",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:3.49,statut:"estimé",maj:""}},
+    {id:"poisson_blanc",nom:"Filet de poisson blanc",categorie:"viandes_poissons",magasin:"delhaize",unite:"g",prix:{valeur:7.49,statut:"estimé",maj:""}},
+    {id:"saumon",nom:"Pavé de saumon",categorie:"viandes_poissons",magasin:"delhaize",unite:"pièce",prix:{valeur:3.99,statut:"estimé",maj:""}},
+    // LAITERIE & ŒUFS
+    {id:"oeufs",nom:"Œufs bio (12)",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"boîte",prix:{valeur:4.85,statut:"estimé",maj:""}},
+    {id:"beurre",nom:"Beurre bio",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:3.95,statut:"estimé",maj:""}},
+    {id:"creme_legere",nom:"Crème légère",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"ml",prix:{valeur:1.29,statut:"estimé",maj:""}},
+    {id:"creme_fraiche",nom:"Crème fraîche",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"ml",prix:{valeur:1.49,statut:"estimé",maj:""}},
+    {id:"feta",nom:"Feta bio",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:2.55,statut:"estimé",maj:""}},
+    {id:"parmesan",nom:"Parmesan",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:2.99,statut:"estimé",maj:""}},
+    {id:"gruyere",nom:"Gruyère râpé",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:2.49,statut:"estimé",maj:""}},
+    {id:"fromage_frais",nom:"Fromage frais",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:1.99,statut:"estimé",maj:""}},
+    {id:"ricotta",nom:"Ricotta",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"g",prix:{valeur:1.99,statut:"estimé",maj:""}},
+    {id:"pate_brisee",nom:"Pâte brisée",categorie:"laiterie_oeufs",magasin:"delhaize",unite:"rouleau",prix:{valeur:1.89,statut:"estimé",maj:""}},
+    // HYGIÈNE BÉBÉ
+    {id:"couches_t6",nom:"Couches Pampers T6",categorie:"hygiene_bebe",magasin:"delhaize",unite:"paquet",prix:{valeur:12.29,statut:"estimé",maj:""}},
+    {id:"lingettes_bebe",nom:"Lingettes bébé",categorie:"hygiene_bebe",magasin:"delhaize",unite:"paquet",prix:{valeur:3.19,statut:"estimé",maj:""}},
+    {id:"gel_douche_bebe",nom:"Gel douche bébé",categorie:"hygiene_bebe",magasin:"medimarket",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"creme_change",nom:"Crème change",categorie:"hygiene_bebe",magasin:"medimarket",unite:"tube",prix:{valeur:0,statut:"inconnu",maj:""}},
+    // HYGIÈNE MAISON
+    {id:"lessive_bebe",nom:"Lessive bébé",categorie:"hygiene_maison",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"lessive_adulte",nom:"Lessive adulte",categorie:"hygiene_maison",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"pastilles_lv",nom:"Pastilles lave-vaisselle",categorie:"hygiene_maison",magasin:"delhaize",unite:"boîte",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"liquide_vaisselle",nom:"Liquide vaisselle",categorie:"hygiene_maison",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"papier_wc",nom:"Papier WC",categorie:"hygiene_maison",magasin:"delhaize",unite:"paquet",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"essuie_tout",nom:"Essuie-tout",categorie:"hygiene_maison",magasin:"delhaize",unite:"rouleau",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"nettoyant",nom:"Nettoyant multi-surfaces",categorie:"hygiene_maison",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    // HYGIÈNE ADULTE
+    {id:"gel_douche_adulte",nom:"Gel douche adulte",categorie:"hygiene_adulte",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"deo",nom:"Déodorant",categorie:"hygiene_adulte",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"savon_mains",nom:"Savon mains",categorie:"hygiene_adulte",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"shampoing",nom:"Shampoing",categorie:"hygiene_adulte",magasin:"delhaize",unite:"flacon",prix:{valeur:0,statut:"inconnu",maj:""}},
+    {id:"serviettes_hyg",nom:"Serviettes hygiéniques",categorie:"hygiene_adulte",magasin:"delhaize",unite:"paquet",prix:{valeur:0,statut:"inconnu",maj:""}}
+  ],
+  recettes:[
+    {id:"pates_bolognaise",nom:"Pâtes bolognaise",categorie:"pâtes",tags:["batch"],temps:35,
+     bebe:{statut:"ok",details:"Sauce prélevée avant sel, pâtes eau non salée",repas:"midi"},notes:"Doubler pour 2 repas",
+     ingredients:[{pid:"viande_hachee",qte:500},{pid:"tomates_boite",qte:800},{pid:"pates",qte:400},{pid:"oignon",qte:1},{pid:"ail",qte:2},{pid:"huile_olive",qte:2}]},
+    {id:"pates_poisson",nom:"Pâtes au poisson blanc",categorie:"pâtes",tags:["rapide"],temps:25,
+     bebe:{statut:"ok",details:"Poisson + pâtes non salés",repas:"midi"},notes:"",
+     ingredients:[{pid:"poisson_blanc",qte:400},{pid:"pates",qte:350},{pid:"epinards",qte:200},{pid:"creme_legere",qte:100},{pid:"citron",qte:1},{pid:"ail",qte:2}]},
+    {id:"pates_tomate",nom:"Pâtes tomate basilic",categorie:"pâtes",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Sauce sans sel, sans parmesan",repas:"tous"},notes:"",
+     ingredients:[{pid:"tomates_boite",qte:800},{pid:"pates",qte:400},{pid:"ail",qte:2},{pid:"basilic",qte:1},{pid:"parmesan",qte:50}]},
+    {id:"tortellini_epinards",nom:"Tortellini épinards crème",categorie:"pâtes",tags:["rapide"],temps:15,
+     bebe:{statut:"warn",details:"Tortellini eau non salée + légume vapeur",repas:"midi"},notes:"",
+     ingredients:[{pid:"tortellini",qte:500},{pid:"epinards",qte:200},{pid:"creme_legere",qte:150},{pid:"parmesan",qte:40}]},
+    {id:"pates_thon",nom:"Pâtes thon courgette",categorie:"pâtes",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Pâtes + courgette vapeur sans sel",repas:"midi"},notes:"",
+     ingredients:[{pid:"thon_boite",qte:160},{pid:"courgette",qte:1},{pid:"tomates_boite",qte:400},{pid:"pates",qte:350},{pid:"ail",qte:2}]},
+    {id:"riz_saute",nom:"Riz sauté façon asiatique",categorie:"riz",tags:["rapide","batch"],temps:20,
+     bebe:{statut:"ok",details:"Riz + carottes vapeur sans sauce",repas:"midi"},notes:"",
+     ingredients:[{pid:"riz",qte:400},{pid:"oeufs",qte:3},{pid:"carottes",qte:2},{pid:"epinards",qte:100},{pid:"sauce_soja",qte:3},{pid:"huile_sesame",qte:1}]},
+    {id:"riz_curry",nom:"Riz poulet curry doux",categorie:"riz",tags:["batch"],temps:30,
+     bebe:{statut:"ok",details:"Poulet + riz non assaisonné",repas:"midi"},notes:"",
+     ingredients:[{pid:"poulet_filet",qte:400},{pid:"riz",qte:300},{pid:"lait_coco",qte:400},{pid:"curry_doux",qte:1},{pid:"poireaux",qte:2}]},
+    {id:"riz_feta",nom:"Riz épinards feta",categorie:"riz",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Riz + épinards sans sel ni feta",repas:"midi"},notes:"",
+     ingredients:[{pid:"riz",qte:300},{pid:"epinards",qte:300},{pid:"feta",qte:150},{pid:"citron",qte:1},{pid:"ail",qte:2}]},
+    {id:"risotto",nom:"Risotto poireaux parmesan",categorie:"riz",tags:[],temps:35,
+     bebe:{statut:"warn",details:"Riz cuit séparé + poireaux vapeur",repas:"midi"},notes:"",
+     ingredients:[{pid:"riz_arborio",qte:300},{pid:"poireaux",qte:2},{pid:"beurre",qte:40},{pid:"parmesan",qte:60},{pid:"bouillon_legumes",qte:1}]},
+    {id:"couscous_poulet",nom:"Couscous poulet légumes",categorie:"couscous",tags:["batch"],temps:40,
+     bebe:{statut:"ok",details:"Poulet + légumes sans épices",repas:"midi"},notes:"",
+     ingredients:[{pid:"poulet_filet",qte:400},{pid:"couscous",qte:300},{pid:"carottes",qte:3},{pid:"courgette",qte:2},{pid:"pois_chiches",qte:400},{pid:"ras_el_hanout",qte:1}]},
+    {id:"couscous_vege",nom:"Couscous végétarien",categorie:"couscous",tags:["batch","rapide"],temps:35,
+     bebe:{statut:"ok",details:"Légumes + couscous sans épices",repas:"midi"},notes:"",
+     ingredients:[{pid:"couscous",qte:300},{pid:"pois_chiches",qte:400},{pid:"carottes",qte:2},{pid:"courgette",qte:1},{pid:"tomates_boite",qte:400},{pid:"ras_el_hanout",qte:1}]},
+    {id:"lentilles",nom:"Lentilles aux carottes",categorie:"couscous",tags:["batch"],temps:35,
+     bebe:{statut:"ok",details:"Lentilles + carottes mixées sans sel",repas:"midi"},notes:"",
+     ingredients:[{pid:"lentilles",qte:300},{pid:"carottes",qte:3},{pid:"oignon",qte:1},{pid:"tomates_boite",qte:400},{pid:"cumin",qte:1}]},
+    {id:"quiche_lorraine",nom:"Quiche lorraine",categorie:"quiches",tags:["double"],temps:45,
+     bebe:{statut:"sep",details:"⚠️ Plat séparé nécessaire (lardons, sel)",repas:""},notes:"Faire 2 quiches d'un coup",
+     ingredients:[{pid:"pate_brisee",qte:2},{pid:"lardons",qte:200},{pid:"oeufs",qte:4},{pid:"creme_fraiche",qte:200},{pid:"gruyere",qte:100}]},
+    {id:"quiche_feta",nom:"Quiche épinards feta",categorie:"quiches",tags:["double"],temps:45,
+     bebe:{statut:"ok",details:"Œufs + épinards vapeur sans sel",repas:"midi"},notes:"Faire 2 quiches d'un coup",
+     ingredients:[{pid:"pate_brisee",qte:2},{pid:"epinards",qte:400},{pid:"feta",qte:150},{pid:"oeufs",qte:4},{pid:"creme_fraiche",qte:200}]},
+    {id:"omelette",nom:"Omelette aux légumes",categorie:"quiches",tags:["rapide"],temps:15,
+     bebe:{statut:"ok",details:"Œufs + légumes sans sel",repas:"tous"},notes:"",
+     ingredients:[{pid:"oeufs",qte:6},{pid:"courgette",qte:1},{pid:"fromage_frais",qte:100}]},
+    {id:"oeufs_four",nom:"Œufs au four tomate",categorie:"quiches",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Œufs + tomate sans sel",repas:"midi"},notes:"",
+     ingredients:[{pid:"oeufs",qte:6},{pid:"tomates_boite",qte:400},{pid:"ail",qte:2},{pid:"poivron",qte:1}]},
+    {id:"poulet_roti",nom:"Poulet rôti & légumes",categorie:"volaille",tags:["batch"],temps:55,
+     bebe:{statut:"ok",details:"Morceau prélevé avant assaisonnement",repas:"midi"},notes:"Idéal batch",
+     ingredients:[{pid:"poulet_cuisses",qte:800},{pid:"pommes_terre",qte:600},{pid:"ail",qte:4},{pid:"herbes_provence",qte:1},{pid:"huile_olive",qte:3}]},
+    {id:"dinde_vapeur",nom:"Escalope dinde & légumes vapeur",categorie:"volaille",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Dinde vapeur + légumes non salés",repas:"midi"},notes:"",
+     ingredients:[{pid:"dinde_escalope",qte:500},{pid:"haricots_verts",qte:300},{pid:"citron",qte:1},{pid:"ail",qte:2}]},
+    {id:"emince_poulet",nom:"Émincé poulet & poireaux",categorie:"volaille",tags:["rapide"],temps:25,
+     bebe:{statut:"ok",details:"Poulet + poireaux vapeur sans crème",repas:"midi"},notes:"",
+     ingredients:[{pid:"poulet_filet",qte:400},{pid:"poireaux",qte:2},{pid:"creme_legere",qte:150},{pid:"riz",qte:250}]},
+    {id:"poisson_vapeur",nom:"Poisson vapeur & légumes",categorie:"poisson",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Poisson vapeur + légumes non salés",repas:"midi"},notes:"",
+     ingredients:[{pid:"poisson_blanc",qte:500},{pid:"brocoli",qte:1},{pid:"riz",qte:250},{pid:"citron",qte:1}]},
+    {id:"saumon_epinards",nom:"Saumon poêlé & épinards",categorie:"poisson",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Saumon vapeur + épinards non salés",repas:"midi"},notes:"",
+     ingredients:[{pid:"saumon",qte:4},{pid:"epinards",qte:300},{pid:"creme_legere",qte:100},{pid:"citron",qte:1}]},
+    {id:"gratin_poisson",nom:"Gratin de poisson tomate courgette",categorie:"poisson",tags:["batch"],temps:40,
+     bebe:{statut:"ok",details:"Poisson + légumes prélevés avant gratinage",repas:"midi"},notes:"",
+     ingredients:[{pid:"poisson_blanc",qte:500},{pid:"tomates_fraiches",qte:3},{pid:"courgette",qte:2},{pid:"gruyere",qte:80},{pid:"creme_fraiche",qte:100}]},
+    {id:"ratatouille",nom:"Ratatouille & riz",categorie:"légumes",tags:["batch"],temps:45,
+     bebe:{statut:"ok",details:"Légumes mixés sans sel + riz non salé",repas:"tous"},notes:"",
+     ingredients:[{pid:"courgette",qte:2},{pid:"tomates_fraiches",qte:3},{pid:"poivron",qte:2},{pid:"aubergine",qte:1},{pid:"ail",qte:3},{pid:"riz",qte:300},{pid:"herbes_provence",qte:1}]},
+    {id:"wok_tofu",nom:"Wok légumes & tofu",categorie:"légumes",tags:["rapide"],temps:20,
+     bebe:{statut:"ok",details:"Légumes + tofu vapeur sans sauce",repas:"midi"},notes:"",
+     ingredients:[{pid:"tofu",qte:300},{pid:"carottes",qte:2},{pid:"epinards",qte:150},{pid:"brocoli",qte:1},{pid:"sauce_soja",qte:2},{pid:"riz",qte:250}]},
+    {id:"veloute_patate",nom:"Velouté patate douce carottes",categorie:"soupes",tags:["batch","rapide"],temps:30,
+     bebe:{statut:"ok",details:"Mixé sans sel ni gingembre",repas:"tous"},notes:"",
+     ingredients:[{pid:"patate_douce",qte:600},{pid:"carottes",qte:3},{pid:"oignon",qte:1},{pid:"bouillon_legumes",qte:1},{pid:"gingembre",qte:1}]},
+    {id:"soupe_poireaux",nom:"Soupe poireaux pomme de terre",categorie:"soupes",tags:["batch"],temps:30,
+     bebe:{statut:"ok",details:"Mixé sans sel",repas:"tous"},notes:"",
+     ingredients:[{pid:"poireaux",qte:3},{pid:"pommes_terre",qte:400},{pid:"beurre",qte:20},{pid:"bouillon_legumes",qte:1}]},
+    {id:"veloute_courge",nom:"Velouté courge butternut",categorie:"soupes",tags:["batch"],temps:30,
+     bebe:{statut:"ok",details:"Mixé sans sel",repas:"tous"},notes:"",
+     ingredients:[{pid:"courge",qte:1},{pid:"oignon",qte:1},{pid:"creme_legere",qte:100},{pid:"bouillon_legumes",qte:1}]},
+    {id:"tartines",nom:"Tartines (joker)",categorie:"soupes",tags:["rapide"],temps:5,
+     bebe:{statut:"ok",details:"Pain ramolli + fromage frais sans sel",repas:"tous"},notes:"Pain + fromage + jambon ou œuf dur",
+     ingredients:[{pid:"pain_bio",qte:1},{pid:"beurre",qte:50},{pid:"fromage_frais",qte:100},{pid:"jambon",qte:100}]}
+  ],
+  annexes:{
+    hygiene_bebe:[
+      {id:"ab_couches",pid:"couches_t6",coche_def:true},
+      {id:"ab_lingettes",pid:"lingettes_bebe",coche_def:true},
+      {id:"ab_gel_bebe",pid:"gel_douche_bebe",coche_def:false},
+      {id:"ab_creme_change",pid:"creme_change",coche_def:false}
+    ],
+    maison:[
+      {id:"ab_lessive_bebe",pid:"lessive_bebe",coche_def:true},
+      {id:"ab_lessive_adulte",pid:"lessive_adulte",coche_def:true},
+      {id:"ab_pastilles",pid:"pastilles_lv",coche_def:true},
+      {id:"ab_lv",pid:"liquide_vaisselle",coche_def:false},
+      {id:"ab_papier_wc",pid:"papier_wc",coche_def:true},
+      {id:"ab_essuie",pid:"essuie_tout",coche_def:false},
+      {id:"ab_nettoyant",pid:"nettoyant",coche_def:false}
+    ],
+    hygiene_adulte:[
+      {id:"ab_gel_adulte",pid:"gel_douche_adulte",coche_def:false},
+      {id:"ab_deo",pid:"deo",coche_def:false},
+      {id:"ab_savon",pid:"savon_mains",coche_def:true},
+      {id:"ab_shampoing",pid:"shampoing",coche_def:false},
+      {id:"ab_serv_hyg",pid:"serviettes_hyg",coche_def:false}
+    ],
+    parapharmacie:[]
+  },
+  semaine:{lundi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},mardi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},mercredi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},jeudi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},vendredi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},samedi:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false},dimanche:{midi:null,diner:null,pdj:null,bebe_midi:null,bebe_diner:null,creche_midi:false}}
+};
+
+const JOURS = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const JOURS_L = {lundi:"Lundi",mardi:"Mardi",mercredi:"Mercredi",jeudi:"Jeudi",vendredi:"Vendredi",samedi:"Samedi",dimanche:"Dimanche"};
+const CAT_REC = {pâtes:"Pâtes",riz:"Riz",couscous:"Couscous & grains",quiches:"Quiches & Œufs",volaille:"Volaille",poisson:"Poisson",légumes:"Légumes & végé",soupes:"Soupes & jokers","bébé":"Recettes bébé"};
+const PDJ_OPTS = ["Céréales & yaourt","Tartines beurre confiture"];
+const BEBE_SPECIAUX = ["creche","plat_prepare"];
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+const SK = "courses_v026";
+const SK_ANN = "courses_ann_v026";
+
+function loadData(){
+  try{const s=localStorage.getItem(SK);if(s)return JSON.parse(s);}catch(e){}
+  return JSON.parse(JSON.stringify(INIT));
+}
+function saveData(d){localStorage.setItem(SK,JSON.stringify(d));}
+function loadAnnexes(data){
+  try{const s=localStorage.getItem(SK_ANN);if(s)return JSON.parse(s);}catch(e){}
+  const r={};
+  Object.entries(data.annexes).forEach(([sec,items])=>{
+    r[sec]=items.map(a=>({...a,coche:a.coche_def}));
+  });
+  return r;
+}
+function saveAnnexes(a){localStorage.setItem(SK_ANN,JSON.stringify(a));}
+function genId(){return Math.random().toString(36).slice(2,9);}
+function getProduit(data,pid){return data.produits.find(p=>p.id===pid);}
+function getCatLabel(data,cid){return data.categories.find(c=>c.id===cid)?.label||cid;}
+function formatPrix(p){
+  if(!p||p.statut==="inconnu"||!p.valeur)return null;
+  const v=(p.valeur/100*100).toFixed(2);
+  return {val:`€${v}`,statut:p.statut};
+}
+
+// Calcule le slot bébé automatique pour un slot parent donné
+function getAutoBebeSlot(recParents,slot){
+  if(!recParents)return null;
+  // Le soir, si la recette interdit les protéines bébé → on ne propose rien
+  if(slot==="diner"&&recParents.bebe?.repas==="midi")return null;
+  if(recParents.bebe?.statut==="sep")return null;
+  if(recParents.bebe?.statut==="ok"||recParents.bebe?.statut==="warn")
+    return {type:"auto",rid:recParents.id};
+  return null;
+}
+
+function buildListe(data,semaine,annexes){
+  // items: {key, nom, quantite, unite, categorie, magasin, magasinOverride, prix, checked, source}
+  const map={};
+  const add=(pid,qte,source)=>{
+    const prod=getProduit(data,pid);
+    if(!prod)return;
+    const key=pid;
+    if(map[key]){
+      map[key].quantite+=qte;
+    } else {
+      map[key]={key,pid,nom:prod.nom,quantite:qte,unite:prod.unite,
+        categorie:prod.categorie,magasin:prod.magasin,
+        magasinOverride:null,prix:prod.prix,checked:false,source};
+    }
+  };
+  JOURS.forEach(j=>{
+    const s=semaine[j]||{};
+    ["midi","diner"].forEach(slot=>{
+      if(!s[slot])return;
+      const rec=data.recettes.find(r=>r.id===s[slot]);
+      if(!rec)return;
+      rec.ingredients.forEach(ing=>add(ing.pid,ing.qte,"recette"));
+    });
+  });
+  // petit-dej basiques
+  let hasPdj=JOURS.some(j=>semaine[j]?.pdj);
+  if(hasPdj){
+    ["pain_bio","beurre","confiture"].forEach(pid=>{
+      const prod=getProduit(data,pid);
+      if(prod&&!map[pid])map[pid]={key:pid,pid,nom:prod.nom,quantite:1,unite:prod.unite,
+        categorie:prod.categorie,magasin:prod.magasin,magasinOverride:null,prix:prod.prix,checked:false,source:"pdj"};
+    });
+  }
+  // annexes cochées
+  Object.values(annexes).forEach(items=>{
+    items.filter(a=>a.coche).forEach(a=>{
+      const prod=getProduit(data,a.pid);
+      if(!prod)return;
+      const key="ann_"+a.pid;
+      map[key]={key,pid:a.pid,nom:prod.nom,quantite:1,unite:prod.unite,
+        categorie:prod.categorie,magasin:prod.magasin,magasinOverride:null,
+        prix:prod.prix,checked:false,source:"annexe"};
+    });
+  });
+  // Compter les "plat préparé" bébé → article "Repas bébé (pot)"
+  let nbPots=0;
+  JOURS.forEach(j=>{
+    const s=semaine[j]||{};
+    ["bebe_midi","bebe_diner"].forEach(key=>{
+      if(s[key]==="plat_prepare")nbPots++;
+      // Si auto et parents ont une recette sep → aussi un pot
+    });
+    // Auto-détection : si parent a statut sep et pas d'override
+    ["midi","diner"].forEach(slot=>{
+      const key=`bebe_${slot}`;
+      if(s[key]===null||s[key]===undefined){
+        const rec=data.recettes.find(r=>r.id===s[slot]);
+        if(rec?.bebe?.statut==="sep")nbPots++;
+      }
+    });
+  });
+  if(nbPots>0){
+    const prod=getProduit(data,"repas_bebe_pot");
+    if(prod)map["repas_bebe_pot"]={key:"repas_bebe_pot",pid:"repas_bebe_pot",nom:"Repas bébé (pot)",
+      quantite:nbPots,unite:"pot",categorie:"bebe_alimentation",magasin:"delhaize",
+      magasinOverride:null,prix:prod.prix,checked:false,source:"bebe"};
+  }
+  return map;
+}
+
+function groupByMagasin(data,items,overrides){
+  // Pour chaque magasin, grouper les items par catégorie selon ordre du magasin
+  const result=[];
+  data.magasins.forEach(mag=>{
+    const magItems=Object.values(items).filter(it=>{
+      const m=overrides[it.key]||it.magasin;
+      return m===mag.id;
+    });
+    if(!magItems.length)return;
+    const cats={};
+    mag.ordre_categories.forEach(cid=>{cats[cid]=[];});
+    magItems.forEach(it=>{
+      if(!cats[it.categorie])cats[it.categorie]=[];
+      cats[it.categorie].push(it);
+    });
+    const catGroups=mag.ordre_categories
+      .map(cid=>({cid,label:getCatLabel(data,cid),items:cats[cid]||[]}))
+      .filter(g=>g.items.length);
+    // items sans catégorie dans l'ordre du magasin
+    const inOrder=new Set(mag.ordre_categories);
+    const extra=magItems.filter(it=>!inOrder.has(it.categorie));
+    if(extra.length)catGroups.push({cid:"autres",label:"Autres",items:extra});
+    if(!catGroups.length)return;
+    result.push({mag,catGroups});
+  });
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════
+// COMPOSANTS DE BASE
+// ═══════════════════════════════════════════════════════
+
+// Toast global
+function useToast(){
+  const [msg,setMsg]=useState(null);
+  const [key,setKey]=useState(0);
+  const show=useCallback(m=>{setMsg(m);setKey(k=>k+1);},[]);
+  const el=msg?<div className="toast" key={key}>{msg}</div>:null;
+  return [show,el];
+}
+
+// Confirmation modale légère
+function Confirm({msg,onOk,onCancel}){
+  return(
+    <div className="overlay" onClick={onCancel} style={{zIndex:400}}>
+      <div className="modal" onClick={e=>e.stopPropagation()} style={{padding:"24px 20px 32px"}}>
+        <div style={{fontSize:16,marginBottom:20,lineHeight:1.5,textAlign:"center"}}>{msg}</div>
+        <div style={{display:"flex",gap:10}}>
+          <button className="btn btn-secondary btn-full" onClick={onCancel}>Annuler</button>
+          <button className="btn btn-danger btn-full" onClick={onOk}>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrixBadge({prix}){
+  if(!prix||prix.statut==="inconnu"||!prix.valeur)
+    return <span className="prix-unk">prix inconnu</span>;
+  const v=`€${prix.valeur.toFixed(2)}`;
+  if(prix.statut==="confirmé")return <span className="prix-ok">{v}</span>;
+  return <span className="prix-est">{v}</span>;
+}
+
+function BebeBadge({statut}){
+  if(statut==="ok")return <span className="bebe bebe-ok">👶 ok</span>;
+  if(statut==="warn")return <span className="bebe bebe-warn">👶 simplifié</span>;
+  return <span className="bebe bebe-sep">👶 séparé</span>;
+}
+
+function CheckBox({on,onToggle}){
+  return(
+    <div className={`check-box${on?" on":""}`} onClick={onToggle}>
+      {on&&<span className="check-tick">✓</span>}
+    </div>
+  );
+}
+
+function Modal({title,onClose,children}){
+  return(
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-head">
+          <div className="modal-title">{title}</div>
+          <button className="btn btn-icon" onClick={onClose} style={{fontSize:16}}>✕</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE MENUS
+// ═══════════════════════════════════════════════════════
+
+const WEEKEND = ["samedi","dimanche"];
+
+function SlotParent({rid,onChoisir,onClear,getRec}){
+  const rec=rid?getRec(rid):null;
+  return(
+    <div className="jour-slot">
+      <button className={`slot-btn${rid?" filled":""}`} onClick={onChoisir}>
+        <span style={{fontSize:13}}>{rec?rec.nom:"Choisir…"}</span>
+        {rec&&<span style={{fontSize:10,opacity:.7}}>{rec.bebe?.statut==="ok"?"👶✅":rec.bebe?.statut==="warn"?"👶⚠️":rec.bebe?.statut==="sep"?"👶❌":""}</span>}
+      </button>
+      {rid&&<button className="slot-clear" onClick={onClear}>✕</button>}
+    </div>
+  );
+}
+
+function SlotBebe({jour,slot,semaine,setSemaine,getRec,onOpenModal}){
+  const s=semaine[jour]||{};
+  const key=`bebe_${slot}`;
+  const hasOverride=s[key]!==null&&s[key]!==undefined;
+  const recParents=getRec(s[slot]);
+  const auto=getAutoBebeSlot(recParents,slot);
+  const eff=hasOverride?{type:"override",val:s[key]}:auto;
+  if(!eff&&!s[slot])return null;
+  let label="",cls="empty";
+  if(eff?.type==="override"&&eff.val==="plat_prepare"){label="🍼 Plat préparé";cls="";}
+  else if(eff?.rid||eff?.type==="override"){
+    const rid=eff?.val||eff?.rid;
+    const r=getRec(rid);
+    if(r){label=r.nom;cls=r.bebe?.statut==="warn"?"warn":"";}
+    else{label=String(rid);cls="";}
+  } else{label="👶 Choisir…";cls="empty";}
+  return(
+    <div className="bebe-slot-row">
+      <span style={{fontSize:10,color:"var(--text3)",width:20,flexShrink:0}}>👶</span>
+      <button className={`bebe-icon-btn ${cls}`} onClick={()=>onOpenModal(jour,key)}>
+        {label}
+      </button>
+      {hasOverride&&<button style={{border:"none",background:"none",fontSize:12,color:"var(--text3)",cursor:"pointer"}}
+        title="Réinitialiser auto"
+        onClick={()=>setSemaine(p=>({...p,[jour]:{...p[jour],[key]:undefined}}))}>↩</button>}
+    </div>
+  );
+}
+
+function PageMenus({data,semaine,setSemaine}){
+  const [modal,setModal]=useState(null);
+  const [filterCat,setFilterCat]=useState("tous");
+  const [filterTag,setFilterTag]=useState("tous");
+  const [premierJour,setPremierJourRaw]=useState(()=>{
+    try{return localStorage.getItem("courses_premier_jour")||"samedi";}catch(e){return "samedi";}
+  });
+  const [dernierJour,setDernierJourRaw]=useState(()=>{
+    try{return localStorage.getItem("courses_dernier_jour")||"vendredi+7";}catch(e){return "vendredi+7";}
+  });
+  const setPremierJour=j=>{setPremierJourRaw(j);localStorage.setItem("courses_premier_jour",j);};
+  const setDernierJour=j=>{setDernierJourRaw(j);localStorage.setItem("courses_dernier_jour",j);};
+
+  const getRec=id=>data.recettes.find(r=>r.id===id);
+  const setSlot=(jour,slot,val)=>setSemaine(p=>({...p,[jour]:{...p[jour],[slot]:val}}));
+
+  const optionsFin=useMemo(()=>{
+    const debut=JOURS.indexOf(premierJour);
+    const opts=[];
+    for(let i=0;i<14;i++){
+      const jourId=JOURS[(debut+i)%7];
+      const s2=i>=7;
+      opts.push({value:s2?`${jourId}+7`:jourId,label:s2?`${JOURS_L[jourId]} (sem. suiv.)`:JOURS_L[jourId],offset:i});
+    }
+    return opts;
+  },[premierJour]);
+
+  const joursOrdonnes=useMemo(()=>{
+    const debut=JOURS.indexOf(premierJour);
+    const opt=optionsFin.find(o=>o.value===dernierJour);
+    const finOffset=opt?opt.offset:6;
+    return Array.from({length:finOffset+1},(_,i)=>JOURS[(debut+i)%7]);
+  },[premierJour,dernierJour,optionsFin]);
+
+  const isWeekend=j=>WEEKEND.includes(j);
+
+  const openModal=(jour,slot,bebeOnly=false)=>{
+    setFilterCat("tous");setFilterTag("tous");setSearchRec("");
+    setModal({jour,slot,bebeOnly});
+  };
+
+  const [searchRec,setSearchRec]=useState("");
+
+  const filtered=useMemo(()=>data.recettes.filter(r=>{
+    if(modal?.bebeOnly)return r.tags.includes("bébé");
+    const c=filterCat==="tous"||r.categorie===filterCat;
+    const t=filterTag==="tous"||r.tags.includes(filterTag);
+    const s=!searchRec.trim()||r.nom.toLowerCase().includes(searchRec.toLowerCase());
+    return c&&t&&s;
+  }),[data.recettes,filterCat,filterTag,modal,searchRec]);
+
+  const nbPlanifies=joursOrdonnes.filter(j=>{
+    const s=semaine[j]||{};
+    return s.diner||(isWeekend(j)&&s.midi);
+  }).length;
+
+  return(
+    <>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+        <div className="page-title" style={{margin:0}}>Menus</div>
+        <span style={{fontSize:11,color:"var(--text3)",background:"var(--surface2)",padding:"3px 8px",borderRadius:20}}>
+          {nbPlanifies} soir{nbPlanifies>1?"s":""} planifié{nbPlanifies>1?"s":""}
+        </span>
+      </div>
+
+      {/* Vue semaine compacte */}
+      <div className="week-overview">
+        {joursOrdonnes.map((j,idx)=>{
+          const s=semaine[j]||{};
+          const we=isWeekend(j);
+          const hasDiner=!!s.diner;
+          const hasMidi=we&&!!s.midi;
+          const filled=hasDiner&&(!we||hasMidi);
+          const partial=(hasDiner||hasMidi)&&!filled;
+          return(
+            <div className="week-day-dot" key={`dot-${j}-${idx}`}>
+              <div className={`week-day-pill${filled?" filled":partial?" partial":""}`}>
+                {filled?"✓":partial?"·":""}
+              </div>
+              <div className="week-day-label">{JOURS_L[j].slice(0,3)}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Sélecteurs plage */}
+      <div style={{display:"flex",gap:8,marginBottom:14}}>
+        <div style={{display:"flex",alignItems:"center",gap:6,flex:1}}>
+          <span style={{fontSize:11,color:"var(--text3)",fontWeight:500,whiteSpace:"nowrap"}}>Du</span>
+          <select className="form-select" style={{padding:"7px 10px",fontSize:13}}
+            value={premierJour} onChange={e=>setPremierJour(e.target.value)}>
+            {JOURS.map(j=><option key={j} value={j}>{JOURS_L[j]}</option>)}
+          </select>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:6,flex:1}}>
+          <span style={{fontSize:11,color:"var(--text3)",fontWeight:500,whiteSpace:"nowrap"}}>Au</span>
+          <select className="form-select" style={{padding:"7px 10px",fontSize:13}}
+            value={dernierJour} onChange={e=>setDernierJour(e.target.value)}>
+            {optionsFin.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {joursOrdonnes.map((j,idx)=>{
+        const s=semaine[j]||{};
+        const we=isWeekend(j);
+        return(
+          <div className="jour-card" key={`${j}-${idx}`}>
+            <div className="jour-head" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span>{JOURS_L[j]}</span>
+              {we&&<span style={{fontSize:9,background:"var(--accent-light)",color:"var(--accent)",padding:"1px 6px",borderRadius:10,fontWeight:600}}>WEEK-END</span>}
+            </div>
+            <div className="jour-body">
+              {/* Midi — week-end seulement */}
+              {we&&(
+                <>
+                  <div style={{fontSize:10,fontWeight:600,color:"var(--text3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:2}}>Midi</div>
+                  <SlotParent rid={s.midi} getRec={getRec}
+                    onChoisir={()=>openModal(j,"midi")}
+                    onClear={()=>setSlot(j,"midi",null)}/>
+                  <SlotBebe jour={j} slot="midi" semaine={semaine} setSemaine={setSemaine}
+                    getRec={getRec} onOpenModal={(jr,sl)=>openModal(jr,sl,true)}/>
+                  <div style={{height:6}}/>
+                </>
+              )}
+              {/* Soir — tous les jours */}
+              {we&&<div style={{fontSize:10,fontWeight:600,color:"var(--text3)",textTransform:"uppercase",letterSpacing:".06em",marginBottom:2}}>Soir</div>}
+              <SlotParent rid={s.diner} getRec={getRec}
+                onChoisir={()=>openModal(j,"diner")}
+                onClear={()=>setSlot(j,"diner",null)}/>
+              <SlotBebe jour={j} slot="diner" semaine={semaine} setSemaine={setSemaine}
+                getRec={getRec} onOpenModal={(jr,sl)=>openModal(jr,sl,true)}/>
+            </div>
+          </div>
+        );
+      })}
+
+      {modal&&(
+        <Modal title={modal.bebeOnly?"Repas bébé":"Choisir un plat"} onClose={()=>setModal(null)}>
+          {modal.bebeOnly?(
+            <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
+              <button className="btn btn-secondary btn-sm" onClick={()=>{
+                setSemaine(p=>({...p,[modal.jour]:{...p[modal.jour],[modal.slot]:"plat_prepare"}}));setModal(null);
+              }}>🍼 Plat préparé</button>
+              <button className="btn btn-ghost btn-sm" style={{color:"var(--accent)"}} onClick={()=>{
+                setSemaine(p=>({...p,[modal.jour]:{...p[modal.jour],[modal.slot]:undefined}}));setModal(null);
+              }}>↩ Revenir à l'auto</button>
+              <div style={{width:"100%",fontSize:11,color:"var(--text3)",marginTop:4}}>Ou choisir une recette bébé :</div>
+            </div>
+          ):(
+            <>
+              <input className="form-input" style={{marginBottom:10}}
+                placeholder="Rechercher une recette…"
+                value={searchRec} onChange={e=>setSearchRec(e.target.value)}
+                autoFocus/>
+              <div className="filter-bar">
+                {["tous",...Object.keys(CAT_REC)].map(c=>(
+                  <button key={c} className={`chip${filterCat===c?" on":""}`} onClick={()=>setFilterCat(c)}>
+                    {c==="tous"?"Tous":CAT_REC[c]}
+                  </button>
+                ))}
+              </div>
+              <div className="filter-bar" style={{marginBottom:14}}>
+                {[["tous","Tous"],["rapide","⚡ Rapide"],["batch","♻ Batch"],["bébé","👶 Bébé"]].map(([v,l])=>(
+                  <button key={v} className={`chip${filterTag===v?" on":""}`} onClick={()=>setFilterTag(v)}>{l}</button>
+                ))}
+              </div>
+            </>
+          )}
+          {filtered.map(r=>(
+            <div key={r.id} className="rec-card" onClick={()=>{
+              setSemaine(p=>({...p,[modal.jour]:{...p[modal.jour],[modal.slot]:r.id}}));
+              setModal(null);
+            }}>
+              <div className="rec-name">{r.nom}</div>
+              <div className="rec-meta">
+                <span className="rec-time">⏱ {r.temps}min</span>
+                {r.tags.includes("rapide")&&<span className="tag tag-rapide">⚡</span>}
+                {r.tags.includes("batch")&&<span className="tag tag-batch">♻</span>}
+                {r.tags.includes("bébé")&&<span className="tag tag-vege">👶</span>}
+                <span style={{fontSize:10}}>{r.bebe?.statut==="ok"?"👶✅":r.bebe?.statut==="warn"?"👶⚠️":r.bebe?.statut==="sep"?"👶❌":""}</span>
+              </div>
+              {r.bebe?.statut==="sep"&&<div style={{fontSize:11,color:"var(--danger)",marginTop:3}}>{r.bebe.details}</div>}
+            </div>
+          ))}
+          {filtered.length===0&&<div className="empty"><div className="empty-icon">🍽</div><div className="empty-txt">Aucune recette</div></div>}
+        </Modal>
+      )}
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE ANNEXE (générique)
+// ═══════════════════════════════════════════════════════
+
+function PageAnnexe({title,section,data,setData,annexes,setAnnexes}){
+  const [search,setSearch]=useState("");
+  const [quickProd,setQuickProd]=useState(null);
+  const items=annexes[section]||[];
+  const toggle=id=>setAnnexes(p=>({...p,[section]:p[section].map(a=>a.id===id?{...a,coche:!a.coche}:a)}));
+  const del=id=>setAnnexes(p=>({...p,[section]:p[section].filter(a=>a.id!==id)}));
+
+  const catMap={hygiene_bebe:"hygiene_bebe",maison:"hygiene_maison",hygiene_adulte:"hygiene_adulte",parapharmacie:"parapharmacie",petitdej:"épicerie",lunch:"épicerie"};
+  const catId=catMap[section];
+
+  const nonAjoutes=useMemo(()=>data.produits.filter(p=>!items.find(a=>a.pid===p.id)),[data.produits,items]);
+  const filtered=useMemo(()=>{
+    if(!search.trim())return [];
+    const s=search.toLowerCase();
+    return nonAjoutes.filter(p=>p.nom.toLowerCase().includes(s)).slice(0,8);
+  },[nonAjoutes,search]);
+  const exactMatch=data.produits.some(p=>p.nom.toLowerCase()===search.toLowerCase().trim());
+
+  const addPid=pid=>{
+    const item={id:"ann_"+genId(),pid,coche_def:true,coche:true};
+    setAnnexes(p=>({...p,[section]:[...p[section],item]}));
+    setSearch("");
+  };
+
+  const handleCreateProd=(nom)=>{
+    setQuickProd({nom,defaultCat:catId});
+  };
+
+  return(
+    <>
+      <div className="page-title">{title}</div>
+
+      {/* Barre de recherche / ajout */}
+      <div style={{position:"relative",marginBottom:12}}>
+        <input className="form-input" placeholder="Rechercher ou ajouter un article…"
+          value={search} onChange={e=>setSearch(e.target.value)}/>
+        {search.trim()&&(
+          <div style={{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:200,
+            background:"var(--surface)",border:"1px solid var(--border)",borderRadius:"var(--r-sm)",
+            boxShadow:"var(--sh-md)",maxHeight:220,overflowY:"auto"}}>
+            {filtered.map(p=>(
+              <div key={p.id} onMouseDown={()=>addPid(p.id)}
+                style={{padding:"9px 12px",fontSize:13,cursor:"pointer",borderBottom:"1px solid var(--surface2)"}}
+                onMouseEnter={e=>e.currentTarget.style.background="var(--accent-light)"}
+                onMouseLeave={e=>e.currentTarget.style.background=""}>
+                <div>{p.nom}</div>
+                <div style={{fontSize:10,color:"var(--text3)"}}>{data.magasins.find(m=>m.id===p.magasin)?.label}</div>
+              </div>
+            ))}
+            {!exactMatch&&(
+              <div onMouseDown={()=>handleCreateProd(search.trim())}
+                style={{padding:"9px 12px",fontSize:13,cursor:"pointer",color:"var(--accent)",
+                  fontWeight:500,borderTop:"1px solid var(--border)",background:"var(--accent-light)"}}>
+                ＋ Créer "{search.trim()}"
+              </div>
+            )}
+            {filtered.length===0&&exactMatch&&(
+              <div style={{padding:"9px 12px",fontSize:12,color:"var(--text3)"}}>Déjà dans la liste</div>
+            )}
+          </div>
+        )}
+        {search.trim()&&<div style={{position:"fixed",inset:0,zIndex:199}} onMouseDown={()=>setSearch("")}/>}
+      </div>
+
+      <div className="card">
+        {items.length===0&&<div className="empty" style={{padding:"24px 0"}}><div className="empty-icon">✅</div><div className="empty-txt">Aucun article.<br/>Recherche ci-dessus pour en ajouter.</div></div>}
+        {items.map(a=>{
+          const prod=getProduit(data,a.pid);
+          if(!prod)return null;
+          return(
+            <div className="check-row" key={a.id}>
+              <CheckBox on={a.coche} onToggle={()=>toggle(a.id)}/>
+              <div className="check-name" style={{flex:1}}>
+                {prod.nom}
+                <div className="check-sub">{data.magasins.find(m=>m.id===prod.magasin)?.label||prod.magasin}</div>
+              </div>
+              <PrixBadge prix={prod.prix}/>
+              <button className="btn btn-ghost" style={{padding:"4px 6px",color:"var(--text3)"}} onClick={()=>del(a.id)}>✕</button>
+            </div>
+          );
+        })}
+      </div>
+
+      {quickProd&&(
+        <div style={{position:"fixed",inset:0,zIndex:500,background:"rgba(28,26,22,.6)",display:"flex",alignItems:"flex-end"}}>
+          <div style={{background:"var(--surface)",borderRadius:"var(--r) var(--r) 0 0",width:"100%",padding:"20px 16px 32px"}}>
+            <div className="modal-head">
+              <div className="modal-title">Nouveau produit</div>
+              <button className="btn btn-icon" onClick={()=>setQuickProd(null)} style={{fontSize:16}}>✕</button>
+            </div>
+            <QuickProdForm nomInitial={quickProd.nom} defaultCat={quickProd.defaultCat} data={data}
+              onSave={(newProd)=>{
+                setData(prev=>({...prev,produits:[...prev.produits,newProd]}));
+                addPid(newProd.id);
+                setQuickProd(null);
+              }}
+              onCancel={()=>setQuickProd(null)}/>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE LISTE
+// ═══════════════════════════════════════════════════════
+
+function PageListe({data,semaine,annexes}){
+  const [overrides,setOverrides]=useState(()=>{
+    try{return JSON.parse(sessionStorage.getItem("liste_overrides")||"{}");}catch(e){return {};}
+  });
+  const [checked,setChecked]=useState(()=>{
+    try{return JSON.parse(sessionStorage.getItem("liste_checked")||"{}");}catch(e){return {};}
+  });
+  const [filterMag,setFilterMag]=useState("tous");
+  const [modeMagasin,setModeMagasin]=useState(false);
+  const [collapses,setCollapses]=useState({});
+  const [showToast,toastEl]=useToast();
+
+  useEffect(()=>{sessionStorage.setItem("liste_checked",JSON.stringify(checked));},[checked]);
+  useEffect(()=>{sessionStorage.setItem("liste_overrides",JSON.stringify(overrides));},[overrides]);
+
+  const rawItems=useMemo(()=>buildListe(data,semaine,annexes),[data,semaine,annexes]);
+  const groupedRaw=useMemo(()=>groupByMagasin(data,rawItems,overrides),[data,rawItems,overrides]);
+  const grouped=useMemo(()=>groupedRaw.map(g=>({
+    ...g,
+    catGroups:g.catGroups.map(cg=>({
+      ...cg,
+      items:[...cg.items].sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))
+    }))
+  })),[groupedRaw]);
+  const isEmpty=Object.keys(rawItems).length===0;
+
+  const toggle=key=>{
+    const nowChecked=!checked[key];
+    setChecked(p=>({...p,[key]:nowChecked}));
+    if(nowChecked)showToast("✓ Dans le chariot");
+  };
+  const setMag=(key,m)=>setOverrides(p=>({...p,[key]:m}));
+  const toggleCollapse=magId=>setCollapses(p=>({...p,[magId]:!p[magId]}));
+
+  const {total,hasEst,hasUnk}=useMemo(()=>{
+    let t=0,e=false,u=false;
+    Object.values(rawItems).forEach(it=>{
+      if(it.prix?.statut==="confirmé"||it.prix?.statut==="estimé"){
+        if(it.prix.valeur)t+=it.prix.valeur;
+        if(it.prix.statut==="estimé")e=true;
+      } else u=true;
+    });
+    return {total:t,hasEst:e,hasUnk:u};
+  },[rawItems]);
+
+  const copyList=()=>{
+    let txt="🛒 LISTE DE COURSES\n\n";
+    grouped.forEach(({mag,catGroups})=>{
+      txt+=`══ ${mag.label.toUpperCase()} ══\n`;
+      catGroups.forEach(({label,items})=>{
+        txt+=`${label}\n`;
+        items.forEach(it=>{
+          const q=it.quantite?` (${it.quantite} ${it.unite})`:"";
+          txt+=`${checked[it.key]?"✓":"☐"} ${it.nom}${q}\n`;
+        });
+      });
+      txt+="\n";
+    });
+    if(total>0)txt+=`TOTAL ESTIMÉ : ~€${total.toFixed(2)}\n`;
+    navigator.clipboard?.writeText(txt).catch(()=>{});
+    showToast("📋 Copié !");
+  };
+
+  const visGrouped=filterMag==="tous"?grouped:grouped.filter(g=>g.mag.id===filterMag);
+  const nbRestants=Object.values(rawItems).filter(it=>!checked[it.key]).length;
+
+  return(
+    <>
+      {toastEl}
+      <div style={{display:"flex",alignItems:"center",marginBottom:12}}>
+        <div className="page-title" style={{margin:0,flex:1}}>
+          Liste {!isEmpty&&<span style={{fontSize:13,fontFamily:"var(--font-b)",color:"var(--text3)",fontWeight:400}}>({nbRestants} restant{nbRestants>1?"s":""})</span>}
+        </div>
+      </div>
+
+      {!modeMagasin&&!isEmpty&&total>0&&(
+        <div className="shop-total-bar" style={{marginBottom:12}}>
+          <div>
+            <div className="shop-total-label">Total estimé</div>
+            {(hasEst||hasUnk)&&<div className="shop-total-note">{hasUnk?"certains prix inconnus":"prix estimés inclus"}</div>}
+          </div>
+          <div className="shop-total-val">{`~€${total.toFixed(2)}`}</div>
+        </div>
+      )}
+
+      <div className="filter-bar" style={{marginBottom:14}}>
+        <button className={`chip${filterMag==="tous"?" on":""}`} onClick={()=>setFilterMag("tous")}>Tous</button>
+        {data.magasins.map(m=>(
+          <button key={m.id} className={`chip${filterMag===m.id?" on":""}`}
+            onClick={()=>setFilterMag(m.id)}>{m.label}</button>
+        ))}
+      </div>
+
+      {isEmpty?(
+        <div className="empty"><div className="empty-icon">🛒</div><div className="empty-txt">Remplis les menus et les annexes<br/>pour générer la liste.</div></div>
+      ):(
+        visGrouped.map(({mag,catGroups})=>{
+          const allItems=catGroups.flatMap(g=>g.items);
+          const pending=allItems.filter(it=>!checked[it.key]);
+          const done=allItems.filter(it=>checked[it.key]);
+          const nbLeft=pending.length;
+          const doneCollapsed=!!collapses[mag.id];
+          return(
+            <div key={mag.id} className="shop-mag-card">
+              <div className="shop-mag-stripe">
+                <div className="shop-mag-stripe-bar" style={{background:mag.couleur,minHeight:24,borderRadius:2}}></div>
+                <span className="shop-mag-name">{mag.label}</span>
+                <span className="shop-mag-total" style={{marginLeft:"auto",
+                  background:nbLeft===0?"var(--accent-light)":"var(--surface2)",
+                  color:nbLeft===0?"var(--accent)":"var(--text2)"}}>
+                  {nbLeft===0?"✓ Tout coché":`${nbLeft} restant${nbLeft>1?"s":""}`}
+                </span>
+              </div>
+              <div style={{padding:"0 14px"}}>
+                {catGroups.map(({cid,label,items})=>{
+                  const pendingItems=items.filter(it=>!checked[it.key]);
+                  if(pendingItems.length===0)return null;
+                  return(
+                    <div key={cid}>
+                      <div className="shop-cat-label">{label}</div>
+                      {pendingItems.map(it=>{
+                        const curMag=overrides[it.key]||it.magasin;
+                        return(
+                          <div className="shop-item" key={it.key} style={{minHeight:44}}>
+                            <CheckBox on={false} onToggle={()=>toggle(it.key)}/>
+                            <div className="shop-item-name" style={{fontWeight:500,fontSize:14}}>{it.nom}</div>
+                            <div className="shop-item-right">
+                              {it.quantite>0&&<div className="shop-item-qty">{it.quantite} {it.unite}</div>}
+                              {!modeMagasin&&<PrixBadge prix={it.prix}/>}
+                              {!modeMagasin&&(
+                                <select className="shop-mag-sel" value={curMag}
+                                  onChange={e=>setMag(it.key,e.target.value)}>
+                                  {data.magasins.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+                                </select>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+                {done.length>0&&(
+                  <>
+                    <button className="collapse-toggle" onClick={()=>toggleCollapse(mag.id)}>
+                      <span style={{fontSize:12}}>{doneCollapsed?"▶":"▼"}</span>
+                      {done.length} déjà dans le chariot
+                    </button>
+                    {!doneCollapsed&&done.map(it=>(
+                      <div className="shop-item shop-item-done" key={it.key} style={{minHeight:44}}>
+                        <CheckBox on={true} onToggle={()=>toggle(it.key)}/>
+                        <div className="shop-item-name">{it.nom}</div>
+                        {it.quantite>0&&<div className="shop-item-qty" style={{color:"var(--text3)"}}>{it.quantite} {it.unite}</div>}
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })
+      )}
+
+      <div style={{height:80}}/>
+      {!isEmpty&&(
+        <div className="sticky-bar" style={{display:"flex",gap:8}}>
+          <button className="btn btn-secondary" style={{flex:1}} onClick={()=>{setChecked({});sessionStorage.removeItem("liste_checked");}}>Tout décocher</button>
+          <button className="btn btn-primary" style={{flex:1}} onClick={copyList}>📋 Copier</button>
+        </div>
+      )}
+      <button className={`mode-mag-fab${modeMagasin?"":" normal"}`}
+        onClick={()=>setModeMagasin(p=>!p)}
+        title={modeMagasin?"Mode normal":"Mode magasin"}>
+        {modeMagasin?"📋":"🛒"}
+      </button>
+    </>
+  );
+}
+
+
+
+// ═══════════════════════════════════════════════════════
+// PAGE COURSES (regroupement annexes + petit-dej + lunch)
+// ═══════════════════════════════════════════════════════
+
+const COURS_SECTIONS=[
+  {id:"petitdej",label:"🍳 Petit-dej"},
+  {id:"lunch",label:"🥗 Lunch"},
+  {id:"hygiene_bebe",label:"🧴 Bébé"},
+  {id:"maison",label:"🏠 Maison"},
+  {id:"hygiene_adulte",label:"🧖 Adulte"},
+  {id:"parapharmacie",label:"💊 Pharma"}
+];
+
+const COURS_TITLES={
+  petitdej:"Petit-déjeuner",
+  lunch:"Lunch / Midi",
+  hygiene_bebe:"Hygiène bébé",
+  maison:"Maison",
+  hygiene_adulte:"Hygiène adulte & ado",
+  parapharmacie:"Parapharmacie"
+};
+
+function PageCourses({data,setData,annexes,setAnnexes}){
+  const [sub,setSub]=useState("petitdej");
+  return(
+    <>
+      <div className="page-title">Courses</div>
+      <div className="cours-chips">
+        {COURS_SECTIONS.map(s=>(
+          <button key={s.id} className={`cours-chip${sub===s.id?" on":""}`} onClick={()=>setSub(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <PageAnnexe
+        title={COURS_TITLES[sub]}
+        section={sub}
+        data={data}
+        setData={setData}
+        annexes={annexes}
+        setAnnexes={setAnnexes}
+      />
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE BASE DE DONNÉES
+// ═══════════════════════════════════════════════════════
+
+function PageDB({data,setData}){
+  const [sub,setSub]=useState("produits");
+  const [search,setSearch]=useState("");
+  const [filterCat,setFilterCat]=useState("tous");
+  const [editProd,setEditProd]=useState(null);
+  const [editRec,setEditRec]=useState(null);
+  const [editMag,setEditMag]=useState(null);
+  const [isNew,setIsNew]=useState(false);
+  const [confirm,setConfirm]=useState(null); // {msg, onOk}
+  const [showToast,toastEl]=useToast();
+
+  const subs=[["produits","Produits"],["recettes","Recettes"],["magasins","Magasins"]];
+
+  // ── PRODUITS ──
+  const filteredProds=useMemo(()=>data.produits.filter(p=>{
+    const s=search.toLowerCase();
+    const nameOk=!s||p.nom.toLowerCase().includes(s);
+    const catOk=filterCat==="tous"||p.categorie===filterCat;
+    return nameOk&&catOk;
+  }),[data.produits,search,filterCat]);
+
+  const saveProd=p=>{
+    setData(prev=>({...prev,produits:isNew?[...prev.produits,p]:prev.produits.map(q=>q.id===p.id?p:q)}));
+    setEditProd(null);showToast("💾 Produit sauvegardé");
+  };
+  const delProd=id=>{
+    setConfirm({msg:"Supprimer ce produit ?",onOk:()=>{
+      setData(prev=>({...prev,produits:prev.produits.filter(p=>p.id!==id)}));
+      setEditProd(null);setConfirm(null);showToast("🗑 Produit supprimé");
+    }});
+  };
+
+  // ── RECETTES ──
+  const filteredRecs=useMemo(()=>data.recettes.filter(r=>{
+    const s=search.toLowerCase();
+    return !s||r.nom.toLowerCase().includes(s);
+  }),[data.recettes,search]);
+
+  const saveRec=r=>{
+    setData(prev=>({...prev,recettes:isNew?[...prev.recettes,r]:prev.recettes.map(q=>q.id===r.id?r:q)}));
+    setEditRec(null);showToast("💾 Recette sauvegardée");
+  };
+  const delRec=id=>{
+    setConfirm({msg:"Supprimer cette recette ?",onOk:()=>{
+      setData(prev=>({...prev,recettes:prev.recettes.filter(r=>r.id!==id)}));
+      setEditRec(null);setConfirm(null);showToast("🗑 Recette supprimée");
+    }});
+  };
+
+  // ── MAGASINS ──
+  const saveMag=m=>{
+    setData(prev=>({...prev,magasins:isNew?[...prev.magasins,m]:prev.magasins.map(q=>q.id===m.id?m:q)}));
+    setEditMag(null);showToast("💾 Magasin sauvegardé");
+  };
+  const delMag=id=>{
+    setConfirm({msg:"Supprimer ce magasin ?",onOk:()=>{
+      setData(prev=>({...prev,magasins:prev.magasins.filter(m=>m.id!==id)}));
+      setEditMag(null);setConfirm(null);showToast("🗑 Magasin supprimé");
+    }});
+  };
+
+  return(
+    <>
+      {toastEl}
+      {confirm&&<Confirm msg={confirm.msg} onOk={confirm.onOk} onCancel={()=>setConfirm(null)}/>}
+      <div className="page-title">Base de données</div>
+      <div className="filter-bar" style={{marginBottom:14}}>
+        {subs.map(([id,l])=>(
+          <button key={id} className={`chip${sub===id?" on":""}`} onClick={()=>{setSub(id);setSearch("");setFilterCat("tous");}}>
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {/* PRODUITS */}
+      {sub==="produits"&&(
+        <>
+          <div style={{display:"flex",gap:8,marginBottom:10}}>
+            <input className="form-input" style={{flex:1}} placeholder="Rechercher…" value={search} onChange={e=>setSearch(e.target.value)}/>
+            <button className="btn btn-primary btn-sm" onClick={()=>{setEditProd({id:"p_"+genId(),nom:"",categorie:"épicerie",magasin:"delhaize",unite:"g",prix:{valeur:0,statut:"inconnu",maj:""}});setIsNew(true);}}>+</button>
+          </div>
+          <div className="filter-bar" style={{marginBottom:10}}>
+            {[["tous","Toutes"],
+              ...data.categories.map(c=>[c.id,c.label])
+            ].map(([id,l])=>(
+              <button key={id} className={`chip${filterCat===id?" on":""}`} onClick={()=>setFilterCat(id)}>{l}</button>
+            ))}
+          </div>
+          <div className="card" style={{padding:"0 14px"}}>
+            {filteredProds.length===0&&<div className="empty" style={{padding:"24px 0"}}><div className="empty-icon">📦</div><div className="empty-txt">Aucun produit trouvé</div></div>}
+            {filteredProds.map(p=>(
+              <div key={p.id} className="prod-row" onClick={()=>{setEditProd({...p});setIsNew(false);}}>
+                <div style={{flex:1}}>
+                  <div className="prod-name">{p.nom}</div>
+                  <div className="prod-meta">{getCatLabel(data,p.categorie)} · {data.magasins.find(m=>m.id===p.magasin)?.label}</div>
+                </div>
+                <PrixBadge prix={p.prix}/>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* RECETTES */}
+      {sub==="recettes"&&(
+        <>
+          <div style={{display:"flex",gap:8,marginBottom:12}}>
+            <input className="form-input" style={{flex:1}} placeholder="Rechercher…" value={search} onChange={e=>setSearch(e.target.value)}/>
+            <button className="btn btn-primary btn-sm" onClick={()=>{
+              setEditRec({id:"r_"+genId(),nom:"",categorie:"pâtes",tags:[],temps:30,
+                bebe:{statut:"ok",details:"",repas:"midi"},notes:"",ingredients:[]});
+              setIsNew(true);
+            }}>+</button>
+          </div>
+          {filteredRecs.map(r=>(
+            <div key={r.id} className="rec-card" onClick={()=>{setEditRec({...r,ingredients:[...r.ingredients]});setIsNew(false);}}>
+              <div className="rec-name">{r.nom}</div>
+              <div className="rec-meta">
+                <span className="rec-time">⏱ {r.temps} min</span>
+                {r.tags.map(t=><span key={t} className={`tag tag-${t}`}>{t}</span>)}
+                <BebeBadge statut={r.bebe.statut}/>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      {/* MAGASINS */}
+      {sub==="magasins"&&(
+        <>
+          <button className="btn btn-primary btn-sm" style={{marginBottom:12}} onClick={()=>{
+            setEditMag({id:"m_"+genId(),label:"",couleur:"#333333",ordre_categories:[]});setIsNew(true);
+          }}>+ Nouveau magasin</button>
+          {data.magasins.map(m=>(
+            <div key={m.id} className="card card-sm" style={{marginBottom:8,cursor:"pointer"}} onClick={()=>{setEditMag({...m,ordre_categories:[...m.ordre_categories]});setIsNew(false);}}>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <span style={{width:12,height:12,borderRadius:"50%",background:m.couleur,flexShrink:0}}></span>
+                <span style={{fontWeight:500,flex:1}}>{m.label}</span>
+                <span style={{fontSize:12,color:"var(--text3)"}}>{m.ordre_categories.length} catégories</span>
+                <span style={{fontSize:12,color:"var(--text3)"}}>›</span>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      {/* MODALS */}
+      {editProd&&<ProduitModal prod={editProd} data={data} onSave={saveProd} onDelete={isNew?null:()=>delProd(editProd.id)} onClose={()=>setEditProd(null)}/>}
+      {editRec&&<RecetteModal rec={editRec} data={data} onSave={saveRec} onDelete={isNew?null:()=>delRec(editRec.id)} onClose={()=>setEditRec(null)}
+        onCreateProduit={newProd=>setData(prev=>({...prev,produits:[...prev.produits,newProd]}))}/>}
+      {editMag&&<MagasinModal mag={editMag} data={data} onSave={saveMag} onDelete={isNew?null:()=>delMag(editMag.id)} onClose={()=>setEditMag(null)}/>}
+    </>
+  );
+}
+
+function ProduitModal({prod,data,onSave,onDelete,onClose}){
+  const [p,setP]=useState(prod);
+  const set=(k,v)=>setP(q=>({...q,[k]:v}));
+  const setPrix=(k,v)=>setP(q=>({...q,prix:{...q.prix,[k]:v}}));
+  return(
+    <Modal title={onDelete?"Modifier le produit":"Nouveau produit"} onClose={onClose}>
+      <div className="form-group"><label className="form-label">Nom</label>
+        <input className="form-input" value={p.nom} onChange={e=>set("nom",e.target.value)} placeholder="Nom du produit"/></div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Catégorie</label>
+          <select className="form-select" value={p.categorie} onChange={e=>set("categorie",e.target.value)}>
+            {data.categories.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
+          </select></div>
+        <div className="form-group"><label className="form-label">Magasin</label>
+          <select className="form-select" value={p.magasin} onChange={e=>set("magasin",e.target.value)}>
+            {data.magasins.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+          </select></div>
+      </div>
+      <div className="form-group"><label className="form-label">Unité par défaut</label>
+        <input className="form-input" value={p.unite} onChange={e=>set("unite",e.target.value)} placeholder="g, pièce, flacon…"/></div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Prix (€)</label>
+          <input className="form-input" type="number" step="0.01" value={p.prix.valeur||""} onChange={e=>setPrix("valeur",parseFloat(e.target.value)||0)}/></div>
+        <div className="form-group"><label className="form-label">Statut prix</label>
+          <select className="form-select" value={p.prix.statut} onChange={e=>setPrix("statut",e.target.value)}>
+            <option value="confirmé">✅ Confirmé</option>
+            <option value="estimé">~ Estimé</option>
+            <option value="inconnu">? Inconnu</option>
+          </select></div>
+      </div>
+      {p.prix.statut==="confirmé"&&(
+        <div className="form-group"><label className="form-label">Date de mise à jour</label>
+          <input className="form-input" type="date" value={p.prix.maj} onChange={e=>setPrix("maj",e.target.value)}/></div>
+      )}
+      <button className="btn btn-primary btn-full" style={{marginBottom:8}} disabled={!p.nom.trim()} onClick={()=>onSave(p)}>💾 Sauvegarder</button>
+      {onDelete&&<button className="btn btn-danger btn-full" onClick={onDelete}>🗑 Supprimer</button>}
+    </Modal>
+  );
+}
+
+// Sous-composant : sélecteur d'ingrédient avec création à la volée
+function IngSelector({ing,idx,data,onSetIng,onDelIng,onCreateProd}){
+  const [search,setSearch]=useState("");
+  const [open,setOpen]=useState(false);
+  const prod=getProduit(data,ing.pid);
+  const filtered=useMemo(()=>{
+    if(!search.trim())return data.produits.slice(0,8);
+    const s=search.toLowerCase();
+    return data.produits.filter(p=>p.nom.toLowerCase().includes(s)).slice(0,10);
+  },[data.produits,search]);
+  const exactMatch=data.produits.some(p=>p.nom.toLowerCase()===search.toLowerCase().trim());
+  const selectProd=pid=>{onSetIng(idx,"pid",pid);setOpen(false);setSearch("");};
+  return(
+    <div style={{marginBottom:10}}>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 70px 28px",gap:6,alignItems:"center"}}>
+        {/* Champ produit */}
+        <div style={{position:"relative"}}>
+          <input
+            className="form-input" style={{fontSize:13,padding:"7px 10px"}}
+            value={open?search:(prod?.nom||"— choisir —")}
+            placeholder="Rechercher un produit…"
+            onFocus={()=>{setOpen(true);setSearch("");}}
+            onChange={e=>{setSearch(e.target.value);setOpen(true);}}
+          />
+          {open&&(
+            <div style={{position:"absolute",top:"calc(100% + 4px)",left:0,right:0,zIndex:400,
+              background:"var(--surface)",border:"1px solid var(--border)",borderRadius:"var(--r-sm)",
+              boxShadow:"var(--sh-md)",maxHeight:200,overflowY:"auto"}}>
+              {filtered.map(p=>(
+                <div key={p.id} onMouseDown={()=>selectProd(p.id)}
+                  style={{padding:"9px 12px",fontSize:13,cursor:"pointer",borderBottom:"1px solid var(--surface2)"}}
+                  onMouseEnter={e=>e.currentTarget.style.background="var(--accent-light)"}
+                  onMouseLeave={e=>e.currentTarget.style.background=""}>
+                  <div>{p.nom}</div>
+                  <div style={{fontSize:10,color:"var(--text3)"}}>{getCatLabel(data,p.categorie)} · {data.magasins.find(m=>m.id===p.magasin)?.label}</div>
+                </div>
+              ))}
+              {search.trim()&&!exactMatch&&(
+                <div onMouseDown={()=>{onCreateProd(search.trim(),pid=>{selectProd(pid);});}}
+                  style={{padding:"9px 12px",fontSize:13,cursor:"pointer",color:"var(--accent)",
+                    fontWeight:500,borderTop:"1px solid var(--border)",background:"var(--accent-light)"}}>
+                  ＋ Créer "{search.trim()}"
+                </div>
+              )}
+              {filtered.length===0&&!search.trim()&&(
+                <div style={{padding:"9px 12px",fontSize:12,color:"var(--text3)"}}>Tape pour rechercher…</div>
+              )}
+            </div>
+          )}
+          {/* Fermer dropdown au clic extérieur */}
+          {open&&<div style={{position:"fixed",inset:0,zIndex:399}} onMouseDown={()=>setOpen(false)}/>}
+        </div>
+        {/* Quantité */}
+        <input className="form-input" type="number" style={{fontSize:13,padding:"7px 8px"}}
+          value={ing.qte} onChange={e=>onSetIng(idx,"qte",e.target.value)}/>
+        {/* Supprimer */}
+        <button className="ing-del" onClick={()=>onDelIng(idx)}>✕</button>
+      </div>
+      {prod&&(
+        <div style={{fontSize:10,color:"var(--text3)",marginTop:2,paddingLeft:2}}>
+          {prod.unite} · {getCatLabel(data,prod.categorie)} · {data.magasins.find(m=>m.id===prod.magasin)?.label}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RecetteModal({rec,data,onSave,onDelete,onClose,onCreateProduit}){
+  const [r,setR]=useState(rec);
+  const [quickProd,setQuickProd]=useState(null); // {nom, callback}
+  const set=(k,v)=>setR(q=>({...q,[k]:v}));
+  const setBebe=(k,v)=>setR(q=>({...q,bebe:{...((q.bebe)||{statut:"ok",details:"",repas:"midi"}),[k]:v}}));
+  const toggleTag=t=>setR(q=>({...q,tags:q.tags.includes(t)?q.tags.filter(x=>x!==t):[...q.tags,t]}));
+  const addIng=()=>setR(q=>({...q,ingredients:[...q.ingredients,{pid:data.produits[0]?.id||"",qte:0}]}));
+  const setIng=(i,k,v)=>setR(q=>{const ings=[...q.ingredients];ings[i]={...ings[i],[k]:k==="qte"?Number(v):v};return{...q,ingredients:ings};});
+  const delIng=i=>setR(q=>({...q,ingredients:q.ingredients.filter((_,j)=>j!==i)}));
+
+  // Création rapide d'un produit depuis le modal recette
+  const handleCreateProd=(nom,callback)=>{
+    setQuickProd({nom,callback});
+  };
+
+  return(
+    <>
+    <Modal title={onDelete?"Modifier la recette":"Nouvelle recette"} onClose={onClose}>
+      <div className="form-group"><label className="form-label">Nom</label>
+        <input className="form-input" value={r.nom} onChange={e=>set("nom",e.target.value)} placeholder="Nom de la recette"/></div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Catégorie</label>
+          <select className="form-select" value={r.categorie} onChange={e=>set("categorie",e.target.value)}>
+            {Object.entries(CAT_REC).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+          </select></div>
+        <div className="form-group"><label className="form-label">Temps (min)</label>
+          <input className="form-input" type="number" value={r.temps} onChange={e=>set("temps",Number(e.target.value))}/></div>
+      </div>
+      <div className="form-group"><label className="form-label">Tags</label>
+        <div style={{display:"flex",gap:8}}>
+          {["rapide","batch","double"].map(t=>(
+            <button key={t} onClick={()=>toggleTag(t)}
+              className={`tag tag-${t}`} style={{opacity:r.tags.includes(t)?1:.35,cursor:"pointer",padding:"5px 10px"}}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card card-sm" style={{marginBottom:14}}>
+        <div className="form-label" style={{marginBottom:8}}>Adaptation bébé</div>
+        <div className="form-group"><select className="form-select" value={r.bebe?.statut||"ok"} onChange={e=>setBebe("statut",e.target.value)}>
+          <option value="ok">✅ Adapté (même plat sans sel)</option>
+          <option value="warn">⚠️ Simplifié</option>
+          <option value="sep">❌ Plat séparé nécessaire</option>
+        </select></div>
+        <div className="form-group"><input className="form-input" value={r.bebe?.details||""} onChange={e=>setBebe("details",e.target.value)} placeholder="Détails adaptation…"/></div>
+        <select className="form-select" value={r.bebe?.repas||"midi"} onChange={e=>setBebe("repas",e.target.value)}>
+          <option value="midi">Midi seulement</option>
+          <option value="tous">Midi et soir</option>
+          <option value="">Non applicable</option>
+        </select>
+      </div>
+      <div className="form-label" style={{marginBottom:6}}>Ingrédients</div>
+      {r.ingredients.map((ing,i)=>(
+        <IngSelector key={i} ing={ing} idx={i} data={data}
+          onSetIng={setIng} onDelIng={delIng} onCreateProd={handleCreateProd}/>
+      ))}
+      <button className="btn btn-secondary btn-sm" style={{marginBottom:14}} onClick={addIng}>+ Ajouter ingrédient</button>
+      <div className="form-group"><label className="form-label">Notes</label>
+        <textarea className="form-textarea" value={r.notes} onChange={e=>set("notes",e.target.value)} placeholder="Notes, conseils…"/></div>
+      <button className="btn btn-primary btn-full" style={{marginBottom:8}} disabled={!r.nom.trim()} onClick={()=>onSave(r)}>💾 Sauvegarder</button>
+      {onDelete&&<button className="btn btn-danger btn-full" onClick={onDelete}>🗑 Supprimer</button>}
+    </Modal>
+
+    {/* Modal création rapide de produit */}
+    {quickProd&&(
+      <div style={{position:"fixed",inset:0,zIndex:500,background:"rgba(28,26,22,.6)",display:"flex",alignItems:"flex-end"}}>
+        <div style={{background:"var(--surface)",borderRadius:"var(--r) var(--r) 0 0",width:"100%",padding:"20px 16px 32px",animation:"sUp .2s"}}>
+          <div className="modal-head">
+            <div className="modal-title">Nouveau produit</div>
+            <button className="btn btn-icon" onClick={()=>setQuickProd(null)} style={{fontSize:16}}>✕</button>
+          </div>
+          <QuickProdForm
+            nomInitial={quickProd.nom}
+            data={data}
+            onSave={(newProd)=>{
+              onCreateProduit(newProd);
+              quickProd.callback(newProd.id);
+              setQuickProd(null);
+            }}
+            onCancel={()=>setQuickProd(null)}
+          />
+        </div>
+      </div>
+    )}
+    </>
+  );
+}
+
+function QuickProdForm({nomInitial,defaultCat,data,onSave,onCancel}){
+  const [p,setP]=useState({
+    id:"p_"+genId(),
+    nom:nomInitial,
+    categorie:defaultCat||"épicerie",
+    magasin:"delhaize",
+    unite:"g",
+    prix:{valeur:0,statut:"inconnu",maj:""}
+  });
+  const set=(k,v)=>setP(q=>({...q,[k]:v}));
+  return(
+    <>
+      <div className="form-group"><label className="form-label">Nom</label>
+        <input className="form-input" value={p.nom} onChange={e=>set("nom",e.target.value)}/></div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Catégorie</label>
+          <select className="form-select" value={p.categorie} onChange={e=>set("categorie",e.target.value)}>
+            {data.categories.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
+          </select></div>
+        <div className="form-group"><label className="form-label">Magasin</label>
+          <select className="form-select" value={p.magasin} onChange={e=>set("magasin",e.target.value)}>
+            {data.magasins.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+          </select></div>
+      </div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Unité</label>
+          <input className="form-input" value={p.unite} onChange={e=>set("unite",e.target.value)} placeholder="g, pièce…"/></div>
+        <div className="form-group"><label className="form-label">Prix (€)</label>
+          <input className="form-input" type="number" step="0.01" value={p.prix.valeur||""}
+            onChange={e=>setP(q=>({...q,prix:{...q.prix,valeur:parseFloat(e.target.value)||0,statut:e.target.value?"estimé":"inconnu"}}))}/>
+        </div>
+      </div>
+      <div style={{display:"flex",gap:8}}>
+        <button className="btn btn-secondary" style={{flex:1}} onClick={onCancel}>Annuler</button>
+        <button className="btn btn-primary" style={{flex:1}} disabled={!p.nom.trim()} onClick={()=>onSave(p)}>
+          ✅ Créer & ajouter
+        </button>
+      </div>
+    </>
+  );
+}
+
+function MagasinModal({mag,data,onSave,onDelete,onClose}){
+  const [m,setM]=useState(mag);
+  const set=(k,v)=>setM(q=>({...q,[k]:v}));
+  const move=(idx,dir)=>{
+    const arr=[...m.ordre_categories];
+    const ni=idx+dir;
+    if(ni<0||ni>=arr.length)return;
+    [arr[idx],arr[ni]]=[arr[ni],arr[idx]];
+    setM(q=>({...q,ordre_categories:arr}));
+  };
+  const addCat=cid=>{if(!m.ordre_categories.includes(cid))setM(q=>({...q,ordre_categories:[...q.ordre_categories,cid]}));};
+  const delCat=cid=>setM(q=>({...q,ordre_categories:q.ordre_categories.filter(c=>c!==cid)}));
+  const absentes=data.categories.filter(c=>!m.ordre_categories.includes(c.id));
+  return(
+    <Modal title={onDelete?"Modifier le magasin":"Nouveau magasin"} onClose={onClose}>
+      <div className="form-group"><label className="form-label">Nom</label>
+        <input className="form-input" value={m.label} onChange={e=>set("label",e.target.value)} placeholder="Nom du magasin"/></div>
+      <div className="form-row form-row-2">
+        <div className="form-group"><label className="form-label">Identifiant (unique)</label>
+          <input className="form-input" value={m.id} onChange={e=>set("id",e.target.value.toLowerCase().replace(/\s+/g,"_"))} placeholder="ex: aldi"/></div>
+        <div className="form-group"><label className="form-label">Couleur</label>
+          <input className="form-input" type="color" value={m.couleur} onChange={e=>set("couleur",e.target.value)}/></div>
+      </div>
+      <div className="form-label" style={{marginBottom:8}}>Ordre des catégories dans ce magasin</div>
+      <div className="card card-sm" style={{marginBottom:10}}>
+        {m.ordre_categories.length===0&&<div style={{fontSize:13,color:"var(--text3)",padding:"8px 0"}}>Aucune catégorie ajoutée</div>}
+        {m.ordre_categories.map((cid,idx)=>(
+          <div className="order-row" key={cid}>
+            <span className="order-label">{getCatLabel(data,cid)}</span>
+            <div className="order-btns">
+              <button className="order-btn" onClick={()=>move(idx,-1)}>↑</button>
+              <button className="order-btn" onClick={()=>move(idx,1)}>↓</button>
+              <button className="order-btn" style={{color:"var(--danger)"}} onClick={()=>delCat(cid)}>✕</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {absentes.length>0&&(
+        <div className="form-group">
+          <label className="form-label">Ajouter une catégorie</label>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {absentes.map(c=>(
+              <button key={c.id} className="chip" onClick={()=>addCat(c.id)}>+ {c.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <button className="btn btn-primary btn-full" style={{marginBottom:8}} disabled={!m.label.trim()||!m.id.trim()} onClick={()=>onSave(m)}>💾 Sauvegarder</button>
+      {onDelete&&<button className="btn btn-danger btn-full" onClick={onDelete}>🗑 Supprimer</button>}
+    </Modal>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE PARAMÈTRES
+// ═══════════════════════════════════════════════════════
+
+function PageParams({data,setData}){
+  const exportJSON=()=>{
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const u=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=u;a.download=`courses_data_v020_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();URL.revokeObjectURL(u);
+  };
+  const importRef=useRef();
+  const importJSON=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{try{const d=JSON.parse(ev.target.result);setData(d);}catch(err){alert("Fichier JSON invalide");}};
+    r.readAsText(f);e.target.value="";
+  };
+  const resetData=()=>{if(confirm("Réinitialiser toutes les données ?"))setData(JSON.parse(JSON.stringify(INIT)));};
+  const [editCat,setEditCat]=useState(null);
+  const [newCat,setNewCat]=useState({id:"",label:""});
+
+  return(
+    <>
+      <div className="page-title">Paramètres</div>
+
+      <div className="section-label">Catégories de courses</div>
+      <div className="card" style={{padding:"0 14px",marginBottom:12}}>
+        {data.categories.map((c,i)=>(
+          <div className="order-row" key={c.id}>
+            <span className="order-label">{c.label}</span>
+            <span style={{fontSize:11,color:"var(--text3)",flex:1,marginLeft:8}}>{c.id}</span>
+            <div className="order-btns">
+              <button className="order-btn" onClick={()=>{
+                const arr=[...data.categories];if(i===0)return;[arr[i],arr[i-1]]=[arr[i-1],arr[i]];
+                setData(p=>({...p,categories:arr}));
+              }}>↑</button>
+              <button className="order-btn" onClick={()=>{
+                const arr=[...data.categories];if(i===arr.length-1)return;[arr[i],arr[i+1]]=[arr[i+1],arr[i]];
+                setData(p=>({...p,categories:arr}));
+              }}>↓</button>
+              <button className="order-btn" style={{color:"var(--danger)"}} onClick={()=>setData(p=>({...p,categories:p.categories.filter(q=>q.id!==c.id)}))}>✕</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="card card-sm" style={{marginBottom:20}}>
+        <div className="form-label" style={{marginBottom:8}}>Ajouter une catégorie</div>
+        <div className="form-row form-row-2" style={{marginBottom:8}}>
+          <input className="form-input" placeholder="Identifiant (ex: bio_local)" value={newCat.id}
+            onChange={e=>setNewCat(p=>({...p,id:e.target.value.toLowerCase().replace(/\s+/g,"_")}))}/>
+          <input className="form-input" placeholder="Label (ex: Bio local)" value={newCat.label}
+            onChange={e=>setNewCat(p=>({...p,label:e.target.value}))}/>
+        </div>
+        <button className="btn btn-secondary btn-full" onClick={()=>{
+          if(!newCat.id||!newCat.label)return;
+          setData(p=>({...p,categories:[...p.categories,newCat]}));
+          setNewCat({id:"",label:""});
+        }}>+ Ajouter</button>
+      </div>
+
+      <div className="section-label">Import / Export</div>
+      <div className="card" style={{padding:"0 14px",marginBottom:20}}>
+        <div className="param-row">
+          <div><div className="param-label">Charger data.json</div><div className="param-sub">Remplace par le fichier externe (écrase localStorage)</div></div>
+          <button className="btn btn-secondary btn-sm" onClick={()=>{
+            fetch("./data.json").then(r=>r.json()).then(json=>{setData(json);alert("data.json chargé ✅");}).catch(()=>alert("data.json introuvable"));
+          }}>📂 Charger</button>
+        </div>
+        <div className="param-row">
+          <div><div className="param-label">Exporter les données</div><div className="param-sub">Télécharge le JSON complet</div></div>
+          <button className="btn btn-secondary btn-sm" onClick={exportJSON}>📤 Export</button>
+        </div>
+        <div className="param-row">
+          <div><div className="param-label">Importer des données</div><div className="param-sub">Remplace toutes les données</div></div>
+          <button className="btn btn-secondary btn-sm" onClick={()=>importRef.current.click()}>📥 Import</button>
+          <input ref={importRef} type="file" accept=".json" style={{display:"none"}} onChange={importJSON}/>
+        </div>
+        <div className="param-row">
+          <div><div className="param-label">Réinitialiser</div><div className="param-sub" style={{color:"var(--danger)"}}>Efface tout et repart de zéro</div></div>
+          <button className="btn btn-danger btn-sm" onClick={resetData}>🗑 Reset</button>
+        </div>
+      </div>
+
+      <div className="section-label">Version</div>
+      <div className="card card-sm">
+        <div style={{fontSize:13,color:"var(--text2)"}}>v0.2.8 — UX : toast, zones tap, confirmation suppression, tri alpha, mode sombre, recherche catalogue</div>
+      </div>
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// APP ROOT
+// ═══════════════════════════════════════════════════════
+
+const TABS=[
+  {id:"menus",icon:"📅",label:"Menus"},
+  {id:"courses",icon:"🧺",label:"Courses"},
+  {id:"liste",icon:"🛒",label:"Liste"},
+  {id:"db",icon:"🗄️",label:"Base"},
+  {id:"params",icon:"⚙️",label:"Params"}
+];
+
+function App(){
+  const [data,setDataRaw]=useState(()=>loadData());
+  const [tab,setTab]=useState("menus");
+
+  useEffect(()=>{
+    fetch("./data.json")
+      .then(r=>{if(!r.ok)throw new Error();return r.json();})
+      .then(json=>{
+        const ls=localStorage.getItem(SK);
+        if(!ls){
+          // Pas de données locales : charger le JSON externe
+          setDataRaw(json);saveData(json);
+        } else {
+          // Données locales existent : comparer les versions
+          try{
+            const local=JSON.parse(ls);
+            const jv=(json.version||"0").split(".").map(Number);
+            const lv=(local.version||"0").split(".").map(Number);
+            const jsonNewer=jv[0]>lv[0]||jv[1]>lv[1]; // major ou minor plus récent
+            if(jsonNewer){
+              // JSON externe plus récent : le charger (migration)
+              setDataRaw(json);saveData(json);
+            }
+            // Sinon : garder localStorage (données de l'utilisateur)
+          }catch(e){}
+        }
+      })
+      .catch(()=>{});
+  },[]);
+
+  const semaine=data.semaine||INIT.semaine;
+  const setSemaine=useCallback(upd=>setDataRaw(prev=>{
+    const next=typeof upd==="function"?upd(prev.semaine):upd;
+    const d={...prev,semaine:next};saveData(d);return d;
+  }),[]);
+
+  const initAnnexes=useCallback(d=>{
+    const base=loadAnnexes(d);
+    // Ajouter petitdej et lunch si absents
+    if(!base.petitdej)base.petitdej=[];
+    if(!base.lunch)base.lunch=[];
+    return base;
+  },[]);
+
+  const [annexes,setAnnexesRaw]=useState(()=>initAnnexes(loadData()));
+  const setAnnexes=useCallback(upd=>{
+    setAnnexesRaw(prev=>{const next=typeof upd==="function"?upd(prev):upd;saveAnnexes(next);return next;});
+  },[]);
+
+  const setData=useCallback(upd=>{
+    setDataRaw(prev=>{const next=typeof upd==="function"?upd(prev):upd;saveData(next);return next;});
+  },[]);
+
+  return(
+    <>
+      <div className="ver">v0.2.8</div>
+      <div className="main" key={tab}>
+        {tab==="menus"&&<PageMenus data={data} semaine={semaine} setSemaine={setSemaine}/>}
+        {tab==="courses"&&<PageCourses data={data} setData={setData} annexes={annexes} setAnnexes={setAnnexes}/>}
+        {tab==="liste"&&<PageListe data={data} semaine={semaine} annexes={annexes}/>}
+        {tab==="db"&&<PageDB data={data} setData={setData}/>}
+        {tab==="params"&&<PageParams data={data} setData={setData}/>}
+      </div>
+      <nav className="nav">
+        {TABS.map(t=>(
+          <button key={t.id} className={`nav-tab${tab===t.id?" active":""}`} onClick={()=>setTab(t.id)}>
+            <span className="icon">{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

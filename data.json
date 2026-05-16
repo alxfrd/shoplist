@@ -1,0 +1,1948 @@
+{
+  "version": "0.2.7",
+  "magasins": [
+    {
+      "id": "delhaize",
+      "label": "Delhaize",
+      "couleur": "#C41230",
+      "ordre_categories": [
+        "épicerie",
+        "fruits_legumes",
+        "viandes_poissons",
+        "laiterie_oeufs",
+        "bebe_alimentation",
+        "hygiene_bebe",
+        "hygiene_maison",
+        "hygiene_adulte",
+        "parapharmacie",
+        "surgeles"
+      ]
+    },
+    {
+      "id": "the_barn",
+      "label": "The Barn",
+      "couleur": "#2D6A2D",
+      "ordre_categories": [
+        "fruits_legumes"
+      ]
+    },
+    {
+      "id": "picard",
+      "label": "Picard",
+      "couleur": "#003DA5",
+      "ordre_categories": [
+        "surgeles"
+      ]
+    },
+    {
+      "id": "medimarket",
+      "label": "Medimarket",
+      "couleur": "#8B4513",
+      "ordre_categories": [
+        "parapharmacie",
+        "hygiene_bebe",
+        "hygiene_adulte"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "épicerie",
+      "label": "Épicerie"
+    },
+    {
+      "id": "fruits_legumes",
+      "label": "Fruits & Légumes"
+    },
+    {
+      "id": "viandes_poissons",
+      "label": "Viandes & Poissons"
+    },
+    {
+      "id": "laiterie_oeufs",
+      "label": "Laiterie & Œufs"
+    },
+    {
+      "id": "bebe_alimentation",
+      "label": "Alimentation bébé"
+    },
+    {
+      "id": "hygiene_bebe",
+      "label": "Hygiène bébé"
+    },
+    {
+      "id": "hygiene_maison",
+      "label": "Hygiène maison"
+    },
+    {
+      "id": "hygiene_adulte",
+      "label": "Hygiène adulte"
+    },
+    {
+      "id": "parapharmacie",
+      "label": "Parapharmacie"
+    },
+    {
+      "id": "surgeles",
+      "label": "Surgelés"
+    }
+  ],
+  "produits": [
+    {
+      "id": "pates",
+      "nom": "Pâtes",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "riz",
+      "nom": "Riz basmati",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.19,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "riz_arborio",
+      "nom": "Riz arborio",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "couscous",
+      "nom": "Couscous",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.59,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lentilles",
+      "nom": "Lentilles vertes",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "tomates_boite",
+      "nom": "Tomates en boîte",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "pois_chiches",
+      "nom": "Pois chiches en boîte",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 0.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "thon_boite",
+      "nom": "Thon en boîte",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "tortellini",
+      "nom": "Tortellini fromage",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 3.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lait_coco",
+      "nom": "Lait de coco",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 1.79,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "huile_olive",
+      "nom": "Huile d'olive",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 4.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "huile_sesame",
+      "nom": "Huile de sésame",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 3.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "sauce_soja",
+      "nom": "Sauce soja",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 2.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "bouillon_legumes",
+      "nom": "Bouillon légumes",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "L",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "pain_bio",
+      "nom": "Pain bio",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "sac",
+      "prix": {
+        "valeur": 2.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "confiture",
+      "nom": "Confiture",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "pot",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "curry_doux",
+      "nom": "Curry doux",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "c.à.s.",
+      "prix": {
+        "valeur": 1.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "ras_el_hanout",
+      "nom": "Ras-el-hanout",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "c.à.s.",
+      "prix": {
+        "valeur": 1.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "herbes_provence",
+      "nom": "Herbes de Provence",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "c.à.s.",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "cumin",
+      "nom": "Cumin",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "c.à.c.",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "tofu",
+      "nom": "Tofu ferme",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "epinards",
+      "nom": "Épinards frais bio",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.39,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "carottes",
+      "nom": "Carottes",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièces",
+      "prix": {
+        "valeur": 0.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "courgette",
+      "nom": "Courgette",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "poireaux",
+      "nom": "Poireaux",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "oignon",
+      "nom": "Oignon",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "ail",
+      "nom": "Ail",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "gousse",
+      "prix": {
+        "valeur": 0.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "citron",
+      "nom": "Citron",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.59,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "tomates_fraiches",
+      "nom": "Tomates fraîches",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.69,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "poivron",
+      "nom": "Poivron",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 0.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "aubergine",
+      "nom": "Aubergine",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 1.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "brocoli",
+      "nom": "Brocoli",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "patate_douce",
+      "nom": "Patate douce",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "pommes_terre",
+      "nom": "Pommes de terre",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "courge",
+      "nom": "Courge butternut",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "haricots_verts",
+      "nom": "Haricots verts",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "bananes",
+      "nom": "Bananes bio",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "kg",
+      "prix": {
+        "valeur": 1.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "basilic",
+      "nom": "Basilic frais",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "bouquet",
+      "prix": {
+        "valeur": 1.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "gingembre",
+      "nom": "Gingembre frais",
+      "categorie": "fruits_legumes",
+      "magasin": "the_barn",
+      "unite": "c.à.c.",
+      "prix": {
+        "valeur": 0.79,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "viande_hachee",
+      "nom": "Viande hachée bœuf",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 5.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "poulet_filet",
+      "nom": "Filet de poulet",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 6.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "poulet_cuisses",
+      "nom": "Cuisses de poulet",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 4.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "dinde_escalope",
+      "nom": "Escalope de dinde",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 5.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lardons",
+      "nom": "Lardons fumés",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "jambon",
+      "nom": "Jambon cuit",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 3.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "poisson_blanc",
+      "nom": "Filet de poisson blanc",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 7.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "saumon",
+      "nom": "Pavé de saumon",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "pièce",
+      "prix": {
+        "valeur": 3.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "oeufs",
+      "nom": "Œufs bio (12)",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "boîte",
+      "prix": {
+        "valeur": 4.85,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "beurre",
+      "nom": "Beurre bio",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 3.95,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "creme_legere",
+      "nom": "Crème légère",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 1.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "creme_fraiche",
+      "nom": "Crème fraîche",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "ml",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "feta",
+      "nom": "Feta bio",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.55,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "parmesan",
+      "nom": "Parmesan",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "gruyere",
+      "nom": "Gruyère râpé",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 2.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "fromage_frais",
+      "nom": "Fromage frais",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "ricotta",
+      "nom": "Ricotta",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 1.99,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "pate_brisee",
+      "nom": "Pâte brisée",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "rouleau",
+      "prix": {
+        "valeur": 1.89,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "couches_t6",
+      "nom": "Couches Pampers T6",
+      "categorie": "hygiene_bebe",
+      "magasin": "delhaize",
+      "unite": "paquet",
+      "prix": {
+        "valeur": 12.29,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lingettes_bebe",
+      "nom": "Lingettes bébé",
+      "categorie": "hygiene_bebe",
+      "magasin": "delhaize",
+      "unite": "paquet",
+      "prix": {
+        "valeur": 3.19,
+        "statut": "estimé",
+        "maj": ""
+      }
+    },
+    {
+      "id": "gel_douche_bebe",
+      "nom": "Gel douche bébé",
+      "categorie": "hygiene_bebe",
+      "magasin": "medimarket",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "creme_change",
+      "nom": "Crème change",
+      "categorie": "hygiene_bebe",
+      "magasin": "medimarket",
+      "unite": "tube",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lessive_bebe",
+      "nom": "Lessive bébé",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "lessive_adulte",
+      "nom": "Lessive adulte",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "pastilles_lv",
+      "nom": "Pastilles lave-vaisselle",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "boîte",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "liquide_vaisselle",
+      "nom": "Liquide vaisselle",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "papier_wc",
+      "nom": "Papier WC",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "paquet",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "essuie_tout",
+      "nom": "Essuie-tout",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "rouleau",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "nettoyant",
+      "nom": "Nettoyant multi-surfaces",
+      "categorie": "hygiene_maison",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "gel_douche_adulte",
+      "nom": "Gel douche adulte",
+      "categorie": "hygiene_adulte",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "deo",
+      "nom": "Déodorant",
+      "categorie": "hygiene_adulte",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "savon_mains",
+      "nom": "Savon mains",
+      "categorie": "hygiene_adulte",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "shampoing",
+      "nom": "Shampoing",
+      "categorie": "hygiene_adulte",
+      "magasin": "delhaize",
+      "unite": "flacon",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "serviettes_hyg",
+      "nom": "Serviettes hygiéniques",
+      "categorie": "hygiene_adulte",
+      "magasin": "delhaize",
+      "unite": "paquet",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_14phg69",
+      "nom": "Sauce tomate",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "300g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_zqzb6oh",
+      "nom": "Épinards surgelés bio",
+      "categorie": "surgeles",
+      "magasin": "delhaize",
+      "unite": "450g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_11444tw",
+      "nom": "Bouillon de poisson",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_gyoi359",
+      "nom": "Échalottes surgelées",
+      "categorie": "surgeles",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_7i2oivl",
+      "nom": "Petits pois surgelés",
+      "categorie": "surgeles",
+      "magasin": "delhaize",
+      "unite": "450g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_u4er4n4",
+      "nom": "Sauce huitre",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_xcxi8rb",
+      "nom": "Dés de Jambon",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "200g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_8od9kjh",
+      "nom": "Poireaux surgelés",
+      "categorie": "surgeles",
+      "magasin": "delhaize",
+      "unite": "450g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_l21hhdb",
+      "nom": "Bouillon de poule",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_f01qf08",
+      "nom": "Merguez",
+      "categorie": "viandes_poissons",
+      "magasin": "delhaize",
+      "unite": "400g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_77kv9g7",
+      "nom": "Légumes couscous surgelés",
+      "categorie": "surgeles",
+      "magasin": "delhaize",
+      "unite": "600g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_dcugr2e",
+      "nom": "Lasagnes",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "500g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_4eo2dft",
+      "nom": "Fromage frais Ail & Fines Herbe",
+      "categorie": "épicerie",
+      "magasin": "delhaize",
+      "unite": "200g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "p_pnlvznt",
+      "nom": "Emmental Rapé",
+      "categorie": "laiterie_oeufs",
+      "magasin": "delhaize",
+      "unite": "400g",
+      "prix": {
+        "valeur": 0,
+        "statut": "inconnu",
+        "maj": ""
+      }
+    },
+    {
+      "id": "repas_bebe_pot",
+      "nom": "Repas bébé (pot)",
+      "categorie": "bebe_alimentation",
+      "magasin": "delhaize",
+      "unite": "pot",
+      "prix": {
+        "valeur": 1.49,
+        "statut": "estimé",
+        "maj": ""
+      }
+    }
+  ],
+  "recettes": [
+    {
+      "id": "pates_bolognaise",
+      "nom": "Pâtes bolognaise",
+      "categorie": "pâtes",
+      "tags": [
+        "batch"
+      ],
+      "temps": 35,
+      "bebe": {
+        "statut": "ok",
+        "details": "Sauce prélevée avant sel, pâtes eau non salée",
+        "repas": "midi"
+      },
+      "notes": "Doubler pour 2 repas",
+      "ingredients": [
+        {
+          "pid": "viande_hachee",
+          "qte": 500
+        },
+        {
+          "pid": "p_14phg69",
+          "qte": 600
+        },
+        {
+          "pid": "pates",
+          "qte": 400
+        },
+        {
+          "pid": "courgette",
+          "qte": 0
+        },
+        {
+          "pid": "carottes",
+          "qte": 0
+        },
+        {
+          "pid": "aubergine",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "pates_poisson",
+      "nom": "Pâtes au poisson blanc",
+      "categorie": "pâtes",
+      "tags": [
+        "rapide"
+      ],
+      "temps": 25,
+      "bebe": {
+        "statut": "ok",
+        "details": "Poisson + pâtes non salés",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "poisson_blanc",
+          "qte": 400
+        },
+        {
+          "pid": "pates",
+          "qte": 350
+        },
+        {
+          "pid": "p_zqzb6oh",
+          "qte": 200
+        },
+        {
+          "pid": "creme_legere",
+          "qte": 100
+        },
+        {
+          "pid": "p_11444tw",
+          "qte": 0
+        },
+        {
+          "pid": "p_gyoi359",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "pates_thon",
+      "nom": "Pâtes thon courgette",
+      "categorie": "pâtes",
+      "tags": [
+        "rapide"
+      ],
+      "temps": 20,
+      "bebe": {
+        "statut": "warn",
+        "details": "Pâtes + courgette vapeur sans sel",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "thon_boite",
+          "qte": 160
+        },
+        {
+          "pid": "courgette",
+          "qte": 1
+        },
+        {
+          "pid": "p_14phg69",
+          "qte": 400
+        },
+        {
+          "pid": "pates",
+          "qte": 350
+        }
+      ]
+    },
+    {
+      "id": "riz_saute",
+      "nom": "Riz sauté façon asiatique",
+      "categorie": "riz",
+      "tags": [
+        "rapide",
+        "batch"
+      ],
+      "temps": 20,
+      "bebe": {
+        "statut": "ok",
+        "details": "Riz + carottes vapeur sans sauce",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "riz",
+          "qte": 400
+        },
+        {
+          "pid": "oeufs",
+          "qte": 3
+        },
+        {
+          "pid": "carottes",
+          "qte": 2
+        },
+        {
+          "pid": "p_7i2oivl",
+          "qte": 100
+        },
+        {
+          "pid": "sauce_soja",
+          "qte": 3
+        },
+        {
+          "pid": "huile_sesame",
+          "qte": 1
+        },
+        {
+          "pid": "p_u4er4n4",
+          "qte": 0
+        },
+        {
+          "pid": "p_xcxi8rb",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "riz_curry",
+      "nom": "Riz poulet curry doux",
+      "categorie": "riz",
+      "tags": [
+        "batch"
+      ],
+      "temps": 30,
+      "bebe": {
+        "statut": "ok",
+        "details": "Poulet + riz non assaisonné",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "poulet_filet",
+          "qte": 400
+        },
+        {
+          "pid": "riz",
+          "qte": 300
+        },
+        {
+          "pid": "lait_coco",
+          "qte": 400
+        },
+        {
+          "pid": "curry_doux",
+          "qte": 1
+        },
+        {
+          "pid": "p_8od9kjh",
+          "qte": 2
+        },
+        {
+          "pid": "courgette",
+          "qte": 1
+        },
+        {
+          "pid": "aubergine",
+          "qte": 1
+        },
+        {
+          "pid": "carottes",
+          "qte": 1
+        }
+      ]
+    },
+    {
+      "id": "couscous_poulet",
+      "nom": "Couscous merguez légumes",
+      "categorie": "couscous",
+      "tags": [
+        "batch"
+      ],
+      "temps": 40,
+      "bebe": {
+        "statut": "ok",
+        "details": "Poulet + légumes sans épices",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "p_f01qf08",
+          "qte": 400
+        },
+        {
+          "pid": "couscous",
+          "qte": 300
+        },
+        {
+          "pid": "ras_el_hanout",
+          "qte": 1
+        },
+        {
+          "pid": "p_77kv9g7",
+          "qte": 600
+        }
+      ]
+    },
+    {
+      "id": "lentilles",
+      "nom": "Lentilles aux lardons",
+      "categorie": "couscous",
+      "tags": [
+        "batch"
+      ],
+      "temps": 35,
+      "bebe": {
+        "statut": "ok",
+        "details": "Lentilles + carottes mixées sans sel",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "lentilles",
+          "qte": 300
+        },
+        {
+          "pid": "carottes",
+          "qte": 3
+        },
+        {
+          "pid": "oignon",
+          "qte": 1
+        },
+        {
+          "pid": "tomates_boite",
+          "qte": 400
+        },
+        {
+          "pid": "lardons",
+          "qte": 0
+        },
+        {
+          "pid": "riz",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "quiche_lorraine",
+      "nom": "Quiche lorraine",
+      "categorie": "quiches",
+      "tags": [
+        "double"
+      ],
+      "temps": 45,
+      "bebe": {
+        "statut": "sep",
+        "details": "⚠️ Plat séparé nécessaire (lardons, sel)",
+        "repas": ""
+      },
+      "notes": "Faire 2 quiches d'un coup",
+      "ingredients": [
+        {
+          "pid": "pate_brisee",
+          "qte": 2
+        },
+        {
+          "pid": "lardons",
+          "qte": 200
+        },
+        {
+          "pid": "oeufs",
+          "qte": 4
+        },
+        {
+          "pid": "creme_fraiche",
+          "qte": 200
+        },
+        {
+          "pid": "gruyere",
+          "qte": 100
+        }
+      ]
+    },
+    {
+      "id": "quiche_feta",
+      "nom": "Quiche épinards feta",
+      "categorie": "quiches",
+      "tags": [
+        "double"
+      ],
+      "temps": 45,
+      "bebe": {
+        "statut": "ok",
+        "details": "Œufs + épinards vapeur sans sel",
+        "repas": "midi"
+      },
+      "notes": "Faire 2 quiches d'un coup",
+      "ingredients": [
+        {
+          "pid": "pate_brisee",
+          "qte": 2
+        },
+        {
+          "pid": "p_zqzb6oh",
+          "qte": 400
+        },
+        {
+          "pid": "feta",
+          "qte": 150
+        },
+        {
+          "pid": "oeufs",
+          "qte": 4
+        },
+        {
+          "pid": "creme_fraiche",
+          "qte": 200
+        }
+      ]
+    },
+    {
+      "id": "omelette",
+      "nom": "Omelette aux légumes",
+      "categorie": "quiches",
+      "tags": [
+        "rapide"
+      ],
+      "temps": 15,
+      "bebe": {
+        "statut": "ok",
+        "details": "Œufs + légumes sans sel",
+        "repas": "tous"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "oeufs",
+          "qte": 6
+        },
+        {
+          "pid": "courgette",
+          "qte": 1
+        },
+        {
+          "pid": "fromage_frais",
+          "qte": 100
+        },
+        {
+          "pid": "poivron",
+          "qte": 1
+        }
+      ]
+    },
+    {
+      "id": "ratatouille",
+      "nom": "Ratatouille & riz",
+      "categorie": "légumes",
+      "tags": [
+        "batch"
+      ],
+      "temps": 45,
+      "bebe": {
+        "statut": "ok",
+        "details": "Légumes mixés sans sel + riz non salé",
+        "repas": "tous"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "courgette",
+          "qte": 2
+        },
+        {
+          "pid": "tomates_fraiches",
+          "qte": 3
+        },
+        {
+          "pid": "poivron",
+          "qte": 2
+        },
+        {
+          "pid": "aubergine",
+          "qte": 1
+        },
+        {
+          "pid": "riz",
+          "qte": 300
+        },
+        {
+          "pid": "herbes_provence",
+          "qte": 1
+        },
+        {
+          "pid": "p_14phg69",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "veloute_patate",
+      "nom": "Velouté patate douce carottes",
+      "categorie": "soupes",
+      "tags": [
+        "batch",
+        "rapide"
+      ],
+      "temps": 30,
+      "bebe": {
+        "statut": "ok",
+        "details": "Mixé sans sel ni gingembre",
+        "repas": "tous"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "patate_douce",
+          "qte": 600
+        },
+        {
+          "pid": "carottes",
+          "qte": 3
+        },
+        {
+          "pid": "oignon",
+          "qte": 1
+        },
+        {
+          "pid": "p_l21hhdb",
+          "qte": 1
+        },
+        {
+          "pid": "gingembre",
+          "qte": 1
+        }
+      ]
+    },
+    {
+      "id": "soupe_poireaux",
+      "nom": "Soupe poireaux pomme de terre",
+      "categorie": "soupes",
+      "tags": [
+        "batch"
+      ],
+      "temps": 30,
+      "bebe": {
+        "statut": "ok",
+        "details": "Mixé sans sel",
+        "repas": "tous"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "poireaux",
+          "qte": 3
+        },
+        {
+          "pid": "pommes_terre",
+          "qte": 400
+        },
+        {
+          "pid": "p_l21hhdb",
+          "qte": 1
+        },
+        {
+          "pid": "carottes",
+          "qte": 0
+        }
+      ]
+    },
+    {
+      "id": "tartines",
+      "nom": "Tartines",
+      "categorie": "soupes",
+      "tags": [
+        "rapide"
+      ],
+      "temps": 5,
+      "bebe": {
+        "statut": "sep",
+        "details": "Pain ramolli + fromage frais sans sel",
+        "repas": "tous"
+      },
+      "notes": "Pain + fromage + jambon ou œuf dur",
+      "ingredients": [
+        {
+          "pid": "pain_bio",
+          "qte": 1
+        },
+        {
+          "pid": "beurre",
+          "qte": 50
+        },
+        {
+          "pid": "fromage_frais",
+          "qte": 100
+        },
+        {
+          "pid": "jambon",
+          "qte": 100
+        }
+      ]
+    },
+    {
+      "id": "r_of8otlf",
+      "nom": "Lasagne Ricotta/Epinards/Lardons",
+      "categorie": "pâtes",
+      "tags": [
+        "batch"
+      ],
+      "temps": 60,
+      "bebe": {
+        "statut": "sep",
+        "details": "",
+        "repas": "midi"
+      },
+      "notes": "",
+      "ingredients": [
+        {
+          "pid": "p_dcugr2e",
+          "qte": 250
+        },
+        {
+          "pid": "p_zqzb6oh",
+          "qte": 600
+        },
+        {
+          "pid": "ricotta",
+          "qte": 2
+        },
+        {
+          "pid": "p_4eo2dft",
+          "qte": 150
+        },
+        {
+          "pid": "lardons",
+          "qte": 200
+        },
+        {
+          "pid": "creme_legere",
+          "qte": 10
+        },
+        {
+          "pid": "fromage_frais",
+          "qte": 100
+        },
+        {
+          "pid": "p_pnlvznt",
+          "qte": 150
+        }
+      ]
+    },
+    {
+      "id": "pates_epinards_bebe",
+      "nom": "Pâtes épinards bébé",
+      "categorie": "bébé",
+      "tags": [
+        "bébé",
+        "rapide"
+      ],
+      "temps": 15,
+      "bebe": {
+        "statut": "ok",
+        "details": "Recette bébé — sans sel, sans protéines le soir",
+        "repas": "tous"
+      },
+      "notes": "Version bébé autonome",
+      "ingredients": [
+        {
+          "pid": "pates",
+          "qte": 50
+        },
+        {
+          "pid": "epinards",
+          "qte": 150
+        },
+        {
+          "pid": "patate_douce",
+          "qte": 50
+        }
+      ]
+    },
+    {
+      "id": "omelette_bebe",
+      "nom": "Omelette bébé",
+      "categorie": "bébé",
+      "tags": [
+        "bébé",
+        "rapide"
+      ],
+      "temps": 10,
+      "bebe": {
+        "statut": "ok",
+        "details": "Recette bébé — sans sel, protéines OK midi seulement",
+        "repas": "midi"
+      },
+      "notes": "1 œuf suffit pour le bébé",
+      "ingredients": [
+        {
+          "pid": "oeufs",
+          "qte": 1
+        },
+        {
+          "pid": "patate_douce",
+          "qte": 50
+        }
+      ]
+    }
+  ],
+  "annexes": {
+    "hygiene_bebe": [
+      {
+        "id": "ab_couches",
+        "pid": "couches_t6",
+        "coche_def": true
+      },
+      {
+        "id": "ab_lingettes",
+        "pid": "lingettes_bebe",
+        "coche_def": true
+      },
+      {
+        "id": "ab_gel_bebe",
+        "pid": "gel_douche_bebe",
+        "coche_def": false
+      },
+      {
+        "id": "ab_creme_change",
+        "pid": "creme_change",
+        "coche_def": false
+      }
+    ],
+    "maison": [
+      {
+        "id": "ab_lessive_bebe",
+        "pid": "lessive_bebe",
+        "coche_def": true
+      },
+      {
+        "id": "ab_lessive_adulte",
+        "pid": "lessive_adulte",
+        "coche_def": true
+      },
+      {
+        "id": "ab_pastilles",
+        "pid": "pastilles_lv",
+        "coche_def": true
+      },
+      {
+        "id": "ab_lv",
+        "pid": "liquide_vaisselle",
+        "coche_def": false
+      },
+      {
+        "id": "ab_papier_wc",
+        "pid": "papier_wc",
+        "coche_def": true
+      },
+      {
+        "id": "ab_essuie",
+        "pid": "essuie_tout",
+        "coche_def": false
+      },
+      {
+        "id": "ab_nettoyant",
+        "pid": "nettoyant",
+        "coche_def": false
+      }
+    ],
+    "hygiene_adulte": [
+      {
+        "id": "ab_gel_adulte",
+        "pid": "gel_douche_adulte",
+        "coche_def": false
+      },
+      {
+        "id": "ab_deo",
+        "pid": "deo",
+        "coche_def": false
+      },
+      {
+        "id": "ab_savon",
+        "pid": "savon_mains",
+        "coche_def": true
+      },
+      {
+        "id": "ab_shampoing",
+        "pid": "shampoing",
+        "coche_def": false
+      },
+      {
+        "id": "ab_serv_hyg",
+        "pid": "serviettes_hyg",
+        "coche_def": false
+      }
+    ],
+    "parapharmacie": [],
+    "petitdej": [],
+    "lunch": []
+  },
+  "semaine": {
+    "lundi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "mardi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "mercredi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "jeudi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "vendredi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "samedi": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    },
+    "dimanche": {
+      "midi": null,
+      "diner": null,
+      "pdj": null,
+      "bebe_midi": null,
+      "bebe_diner": null,
+      "creche_midi": false
+    }
+  }
+}
